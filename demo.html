@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishShield Pro - Realistic Threat Simulator</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --email-white: #ffffff;
+            --text-main: #1c1e21;
+            --text-muted: #65676b;
+            --border-color: #dddfe2;
+            --google-blue: #1a73e8;
+            --danger: #d32f2f;
+            --success: #2e7d32;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #game-wrapper {
+            width: 900px;
+            height: 650px;
+            background: var(--email-white);
+            border-radius: 8px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* --- Header Stats --- */
+        .game-header {
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fdfdfd;
+        }
+
+        .stat-box { font-size: 1.1em; font-weight: 600; color: var(--text-main); }
+        #hp-display { color: var(--danger); }
+        #score-display { color: var(--google-blue); }
+
+        /* --- Email Client Interface (No Giveaway Hints) --- */
+        .email-view {
+            flex-grow: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .email-meta {
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .meta-row { margin-bottom: 8px; font-size: 0.95em; }
+        .meta-label { color: var(--text-muted); width: 60px; display: inline-block; }
+        .subject-line { font-size: 1.4em; font-weight: 500; color: #000; margin-bottom: 20px; }
+
+        .email-body {
+            font-size: 1.05em;
+            line-height: 1.6;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        /* --- Hover Mechanic (Point 5) --- */
+        .cta-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 24px;
+            background-color: var(--google-blue);
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* The Browser-style Status Bar */
+        #url-inspector {
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            background: #f1f3f4;
+            padding: 2px 8px;
+            font-size: 12px;
+            color: #444;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            border-left: none;
+            display: none;
+            z-index: 10;
+        }
+
+        /* --- Controls (Point 4) --- */
+        .footer-actions {
+            height: 80px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: #fafafa;
+        }
+
+        .btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+        }
+
+        .btn-suspicious { background: var(--danger); color: white; }
+        .btn-safe { background: var(--success); color: white; }
+        .btn:active { transform: scale(0.96); }
+        .btn:hover { filter: brightness(1.1); }
+
+        /* --- Overlays --- */
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-wrapper">
+    <div id="url-inspector"></div>
+
+    <div class="game-header">
+        <div class="stat-box">Health: <span id="hp-display">3</span> ❤️</div>
+        <div class="stat-box">Score: <span id="score-display">0</span></div>
+    </div>
+
+    <div class="email-view">
+        <div class="subject-line" id="disp-subject"></div>
+        <div class="email-meta">
+            <div class="meta-row"><span class="meta-label">From:</span> <strong id="disp-sender"></strong></div>
+            <div class="meta-row"><span class="meta-label">To:</span> <span>you@user-mail.com</span></div>
+        </div>
+        <div class="email-body" id="disp-body"></div>
+        <div id="cta-container">
+            <a class="cta-button" id="disp-link" onmouseover="showUrl(true)" onmouseout="showUrl(false)"></a>
+        </div>
+    </div>
+
+    <div class="footer-actions">
+        <button class="btn btn-suspicious" onclick="processChoice(true)">🚨 Suspicious</button>
+        <button class="btn btn-safe" onclick="processChoice(false)">✅ Safe</button>
+    </div>
+
+    <div id="overlay">
+        <h1 id="result-title"></h1>
+        <p id="result-desc"></p>
+        <button class="btn btn-safe" onclick="nextLevel()">Next Challenge</button>
+    </div>
+</div>
+
+<script>
+    // Point 2 & 3: Mix of 40% Legit / 60% Fake with Realistic Professional Writing
+    const database = [
+        {
+            type: "legit",
+            sender: "Amazon.com <auto-confirm@amazon.com>",
+            subject: "Your order #408-1234567-890 has shipped",
+            body: "Hello, your package is on its way. You can track your shipment and view your receipt online. Thank you for shopping with us.",
+            linkText: "Track your package",
+            hiddenUrl: "https://www.amazon.com/gp/your-account/order-history"
+        },
+        {
+            type: "phish",
+            sender: "Amazon Security <no-reply@amazon-support-info.net>",
+            subject: "Action Required: Suspicious activity on your account",
+            body: "We noticed an unusual sign-in attempt from a new location. To protect your account, please verify your identity immediately.",
+            linkText: "Verify Account Now",
+            hiddenUrl: "http://secure-amazon-verification-check.com/login"
+        },
+        {
+            type: "legit",
+            sender: "Google <no-reply@accounts.google.com>",
+            subject: "Security alert for your Google Account",
+            body: "A new sign-in was detected on a Windows device. If this was you, you can safely ignore this email.",
+            linkText: "Check activity",
+            hiddenUrl: "https://accounts.google.com/AccountChooser?service=accountsettings"
+        },
+        {
+            type: "phish",
+            sender: "Google Workspace <admin@google-mail-security.com>",
+            subject: "Storage Limit Exceeded",
+            body: "Your Google Workspace storage is full. You will stop receiving emails unless you upgrade your plan within 24 hours.",
+            linkText: "Increase Storage",
+            hiddenUrl: "https://drive-google-upgrade.com/storage"
+        },
+        {
+            type: "legit",
+            sender: "HDFC Bank <alerts@hdfcbank.net>",
+            subject: "Transaction Alert: OTP for Transaction",
+            body: "982103 is your OTP for the transaction of Rs. 4,500 at FLIPKART. If you did not request this, please call our 24/7 helpline.",
+            linkText: "",
+            hiddenUrl: ""
+        },
+        {
+            type: "phish",
+            sender: "HDFC Online <support@hdfc-onlinebanking.com>",
+            subject: "Urgent: KYC Document Pending",
+            body: "Your savings account access will be restricted if KYC documents are not updated by end of day. Please login to the portal to upload.",
+            linkText: "Update KYC Online",
+            hiddenUrl: "https://bit.ly/hdfc-kyc-verify-portal"
+        },
+        {
+            type: "legit",
+            sender: "Microsoft <account-security-noreply@accountprotection.microsoft.com>",
+            subject: "Microsoft account unusual sign-in activity",
+            body: "We detected something unusual about a recent sign-in for the Microsoft account. Please review your recent activity.",
+            linkText: "Review activity",
+            hiddenUrl: "https://account.microsoft.com/activity"
+        },
+        {
+            type: "phish",
+            sender: "Microsoft Support <support@msft-office-365.org>",
+            subject: "Password Expiration Warning",
+            body: "Your password for user@company.com is set to expire in 48 hours. Please keep your current password by verifying below.",
+            linkText: "Keep Current Password",
+            hiddenUrl: "https://office365-login-verify.net/auth"
+        },
+        {
+            type: "legit",
+            sender: "Flipkart <update@flipkart.com>",
+            subject: "Delivery Update: Your item is out for delivery",
+            body: "The wait is almost over! Our wishmaster is on the way to your address with your Flipkart order.",
+            linkText: "Track Order",
+            hiddenUrl: "https://www.flipkart.com/trackorder"
+        }
+    ];
+
+    let gameState = {
+        hp: 3,
+        score: 0,
+        currentIdx: 0
+    };
+
+    function initGame() {
+        renderLevel();
+    }
+
+    function renderLevel() {
+        // Shuffle and pick
+        gameState.currentIdx = Math.floor(Math.random() * database.length);
+        const data = database[gameState.currentIdx];
+
+        document.getElementById('disp-sender').innerText = data.sender;
+        document.getElementById('disp-subject').innerText = data.subject;
+        document.getElementById('disp-body').innerText = data.body;
+        
+        const cta = document.getElementById('disp-link');
+        if(data.linkText) {
+            cta.style.display = "inline-block";
+            cta.innerText = data.linkText;
+        } else {
+            cta.style.display = "none";
+        }
+
+        document.getElementById('overlay').style.display = "none";
+    }
+
+    // Point 5: Hover to Inspect Mechanic
+    function showUrl(isHovering) {
+        const inspector = document.getElementById('url-inspector');
+        if(isHovering && database[gameState.currentIdx].hiddenUrl) {
+            inspector.innerText = database[gameState.currentIdx].hiddenUrl;
+            inspector.style.display = "block";
+        } else {
+            inspector.style.display = "none";
+        }
+    }
+
+    function processChoice(markedSuspicious) {
+        const scenario = database[gameState.currentIdx];
+        const isActuallyPhish = (scenario.type === "phish");
+        
+        const winTitle = document.getElementById('result-title');
+        const winDesc = document.getElementById('result-desc');
+
+        if (markedSuspicious === isActuallyPhish) {
+            gameState.score += 100;
+            winTitle.innerText = "Safe Choice!";
+            winTitle.style.color = "var(--success)";
+            winDesc.innerText = isActuallyPhish ? "You correctly identified a phishing attempt." : "You recognized a legitimate communication.";
+        } else {
+            gameState.hp -= 1;
+            gameState.score = Math.max(0, gameState.score - 50);
+            winTitle.innerText = "Security Breach!";
+            winTitle.style.color = "var(--danger)";
+            winDesc.innerText = isActuallyPhish ? "You fell for a fake email!" : "You blocked a legitimate business email (False Positive).";
+        }
+
+        updateStats();
+        document.getElementById('overlay').style.display = "flex";
+
+        if(gameState.hp <= 0) {
+            winTitle.innerText = "GAME OVER";
+            winDesc.innerText = "Your final score: " + gameState.score;
+            const btn = document.querySelector('#overlay .btn');
+            btn.innerText = "Restart Simulator";
+            btn.onclick = () => location.reload();
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('hp-display').innerText = gameState.hp;
+        document.getElementById('score-display').innerText = gameState.score;
+    }
+
+    function nextLevel() {
+        renderLevel();
+    }
+
+    initGame();
+</script>
+</body>
+</html>

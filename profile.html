@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — My Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#00e676;--red:#ff1744;--yellow:#ffd740;--blue:#40c4ff;--orange:#ff9100;
+  --dark:#0a0e17;--panel:#0f1623;--panel2:#141d2e;--border:#1e2d45;
+  --text:#b8d4f0;--dim:#4a6a85;--white:#e8f4ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;min-height:100vh;background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;}
+body::after{content:'';position:fixed;inset:0;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.015) 2px,rgba(0,0,0,.015) 4px);
+  pointer-events:none;}
+
+.header{background:rgba(10,14,23,.97);border-bottom:1px solid var(--border);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);}
+.header-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--white);}
+.header-logo span{color:var(--green);}
+.close-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--text);padding:6px 14px;font-size:12px;cursor:pointer;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;transition:all .2s;}
+.close-btn:hover{background:rgba(255,23,68,.1);border-color:var(--red);color:var(--red);}
+
+.main{max-width:760px;margin:0 auto;padding:32px 20px;display:flex;flex-direction:column;gap:20px;}
+
+/* ── HERO CARD ── */
+.hero-card{background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:28px;text-align:center;position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 0%,rgba(0,230,118,.06) 0%,transparent 70%);}
+.hero-name{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;
+  color:var(--white);margin-bottom:6px;}
+.hero-session{font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--dim);letter-spacing:2px;margin-bottom:20px;}
+.hero-grade{font-family:'Syne',sans-serif;font-size:72px;font-weight:800;
+  color:var(--green);line-height:1;text-shadow:0 0 40px rgba(0,230,118,.3);}
+.hero-grade-label{font-size:14px;color:var(--dim);margin-top:6px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:2px;}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.stat-box{background:var(--panel);border:1px solid var(--border);
+  padding:16px;border-radius:6px;text-align:center;}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--blue);}
+.stat-lbl{font-size:10px;letter-spacing:2px;color:var(--dim);
+  text-transform:uppercase;margin-top:4px;font-family:'JetBrains Mono',monospace;}
+
+/* ── VULNERABILITY PROFILE ── */
+.profile-card{background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:24px;}
+.card-title{font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:3px;color:var(--dim);text-transform:uppercase;margin-bottom:16px;}
+.profile-type{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  color:var(--yellow);margin-bottom:10px;}
+.profile-desc{font-size:14px;color:var(--text);line-height:1.75;margin-bottom:16px;}
+.profile-row{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;}
+.profile-row:last-child{border-bottom:none;}
+.profile-key{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;}
+.profile-val{color:var(--white);font-weight:600;}
+
+/* ── BADGES ── */
+.badges-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:24px;}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px;}
+.badge-item{background:rgba(255,215,64,.06);border:1px solid rgba(255,215,64,.2);
+  border-radius:6px;padding:12px;text-align:center;}
+.badge-item.locked{background:rgba(255,255,255,.02);border-color:var(--border);opacity:.5;}
+.badge-icon{font-size:24px;margin-bottom:6px;}
+.badge-name{font-size:11px;font-weight:700;color:var(--white);margin-bottom:2px;}
+.badge-desc{font-size:10px;color:var(--dim);}
+
+/* ── SKILL TREE ── */
+.skill-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:24px;}
+.skill-tree-row{display:flex;align-items:center;justify-content:center;gap:0;margin-top:16px;}
+.sk-node{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.sk-circle{width:56px;height:56px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  background:rgba(0,0,0,.4);}
+.sk-node.done .sk-circle{border-color:var(--green);background:rgba(0,230,118,.1);}
+.sk-node.current .sk-circle{border-color:var(--yellow);background:rgba(255,215,64,.1);
+  box-shadow:0 0 20px rgba(255,215,64,.25);}
+.sk-node.locked .sk-circle{opacity:.35;}
+.sk-name{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--dim);text-align:center;}
+.sk-node.done .sk-name{color:var(--green);}
+.sk-node.current .sk-name{color:var(--yellow);}
+.sk-pts{font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.sk-line{width:40px;height:2px;background:var(--border);margin-bottom:26px;}
+.sk-line.done{background:var(--green);}
+
+.tip-box{background:rgba(64,196,255,.05);border:1px solid rgba(64,196,255,.15);
+  border-left:3px solid var(--blue);padding:14px 16px;border-radius:0 4px 4px 0;
+  font-size:13px;color:var(--text);line-height:1.7;margin-top:16px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">CYBER<span>SHIELD</span> — 👤 MY STATS</div>
+  <button class="close-btn" onclick="window.close()">✕ Close</button>
+</div>
+
+<div class="main" id="main">
+  <div style="text-align:center;padding:60px;color:var(--dim);font-family:'JetBrains Mono',monospace;">
+    Loading your profile...
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+const params = new URLSearchParams(window.location.search);
+
+const playerData = {
+  name: params.get('name') || 'Player',
+  session_id: params.get('session_id') || '',
+  score: parseInt(params.get('score')) || 0,
+  accuracy: parseInt(params.get('accuracy')) || 0,
+  level: params.get('level') || 'RECRUIT',
+  streak: parseInt(params.get('streak')) || 0,
+  threats: parseInt(params.get('threats')) || 0,
+  badges: params.get('badges') ? params.get('badges').split(',').filter(Boolean) : []
+};
+
+const ALL_BADGES = [
+  {key:'urlDetective',icon:'🔍',name:'URL Detective',desc:'Hovered a link before deciding'},
+  {key:'headerExpert',icon:'📋',name:'Header Expert',desc:'Inspected email headers'},
+  {key:'speedDemon',icon:'⚡',name:'Speed Demon',desc:'Answered correctly in under 3s'},
+  {key:'coolHead',icon:'🧊',name:'Cool Head',desc:'5 correct in a row'},
+  {key:'phishingHunter',icon:'🎣',name:'Phishing Hunter',desc:'Stopped 10 threats'},
+];
+
+const LEVELS = [
+  {num:1,name:'RECRUIT',icon:'🛡️',pointsNeeded:0},
+  {num:2,name:'ANALYST',icon:'🔍',pointsNeeded:500},
+  {num:3,name:'SPECIALIST',icon:'⚡',pointsNeeded:1200},
+  {num:4,name:'EXPERT',icon:'💀',pointsNeeded:2500},
+];
+
+function getGrade(acc, score){
+  if(acc >= 90 && score >= 2000) return {g:'S', label:'Elite Cyber Defender', color:'var(--yellow)'};
+  if(acc >= 80) return {g:'A', label:'Expert Defender', color:'var(--green)'};
+  if(acc >= 65) return {g:'B', label:'Competent Analyst', color:'var(--blue)'};
+  if(acc >= 50) return {g:'C', label:'Needs More Training', color:'var(--yellow)'};
+  return {g:'F', label:'Highly Vulnerable', color:'var(--red)'};
+}
+
+function getProfile(acc){
+  if(acc >= 85) return {
+    type:'Careful Analyst',
+    desc:'You analyze before acting. You are well above average in identifying threats. Your methodical approach makes you a strong defender against most attack types.'
+  };
+  if(acc >= 65) return {
+    type:'Urgency Reactor',
+    desc:'You tend to make mistakes when messages create time pressure or threaten consequences. When a message feels urgent — that is exactly when you should slow down the most.'
+  };
+  if(acc >= 45) return {
+    type:'Authority Follower',
+    desc:'You trust messages from authority figures — banks, companies, HR — without fully verifying them. Always check the actual domain, not just the sender name displayed.'
+  };
+  return {
+    type:'Impulsive Clicker',
+    desc:'You are making decisions too quickly without analyzing the details. Slow down. Check the URL. Check the sender domain. Then decide.'
+  };
+}
+
+async function loadProfile(){
+  let riskData = null;
+  if(playerData.session_id){
+    try{
+      const res = await fetch(`${API}/risk_profile/${playerData.session_id}`);
+      if(res.ok) riskData = await res.json();
+    }catch(e){}
+  }
+
+  const grade = getGrade(playerData.accuracy, playerData.score);
+  const profile = riskData?.vulnerability_profile
+    ? {type: riskData.vulnerability_profile, desc: riskData.description || getProfile(playerData.accuracy).desc}
+    : getProfile(playerData.accuracy);
+
+  // Current level index
+  const lvlIdx = LEVELS.findIndex(l => l.name === playerData.level);
+  const currentLvl = lvlIdx >= 0 ? lvlIdx : 0;
+
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <!-- HERO -->
+    <div class="hero-card">
+      <div class="hero-name">${playerData.name}</div>
+      <div class="hero-session">SESSION — ${playerData.session_id || 'N/A'}</div>
+      <div class="hero-grade" style="color:${grade.color}">${grade.g}</div>
+      <div class="hero-grade-label">${grade.label}</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val">${playerData.score.toLocaleString()}</div>
+        <div class="stat-lbl">Total Score</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${playerData.accuracy}%</div>
+        <div class="stat-lbl">Accuracy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${playerData.level}</div>
+        <div class="stat-lbl">Level Reached</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${playerData.threats || '—'}</div>
+        <div class="stat-lbl">Threats Stopped</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${playerData.streak ? '🔥 ' + playerData.streak : '—'}</div>
+        <div class="stat-lbl">Best Streak</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">${playerData.badges.length}</div>
+        <div class="stat-lbl">Badges Earned</div>
+      </div>
+    </div>
+
+    <!-- VULNERABILITY PROFILE -->
+    <div class="profile-card">
+      <div class="card-title">// YOUR VULNERABILITY PROFILE</div>
+      <div class="profile-type">${profile.type}</div>
+      <div class="profile-desc">${profile.desc}</div>
+      ${riskData ? `
+      <div class="profile-row">
+        <span class="profile-key">REACTION TIME</span>
+        <span class="profile-val">${riskData.avg_reaction_time_label || '—'}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">IMPULSIVE TENDENCY</span>
+        <span class="profile-val">${riskData.impulsive_score ? riskData.impulsive_score + '%' : '—'}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">URL INSPECTION RATE</span>
+        <span class="profile-val">${riskData.tool_usage_rate ? riskData.tool_usage_rate + '%' : '—'}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-key">OVERALL RISK SCORE</span>
+        <span class="profile-val" style="color:${riskData.overall_risk_score > 60 ? 'var(--red)' : riskData.overall_risk_score > 40 ? 'var(--yellow)' : 'var(--green)'}">
+          ${riskData.overall_risk_score || '—'} / 100
+        </span>
+      </div>` : `
+      <div class="tip-box">
+        Complete a full game session to unlock your detailed 7-trait behavioral analysis.
+      </div>`}
+    </div>
+
+    <!-- SKILL TREE -->
+    <div class="skill-card">
+      <div class="card-title">// SKILL PROGRESSION</div>
+      <div class="skill-tree-row">
+        ${LEVELS.map((l, i) => `
+          <div class="sk-node ${i < currentLvl ? 'done' : i === currentLvl ? 'current' : 'locked'}">
+            <div class="sk-circle">${l.icon}</div>
+            <div class="sk-name">${l.name}</div>
+            <div class="sk-pts">${l.pointsNeeded > 0 ? l.pointsNeeded + 'pts' : 'START'}</div>
+          </div>
+          ${i < LEVELS.length - 1 ? `<div class="sk-line ${i < currentLvl ? 'done' : ''}"></div>` : ''}
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- BADGES -->
+    <div class="badges-card">
+      <div class="card-title">// BADGES EARNED</div>
+      <div class="badges-grid">
+        ${ALL_BADGES.map(b => `
+          <div class="badge-item ${playerData.badges.includes(b.key) ? '' : 'locked'}">
+            <div class="badge-icon">${b.icon}</div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-desc">${playerData.badges.includes(b.key) ? '✓ Earned' : b.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+loadProfile();
+</script>
+</body>
+</html>

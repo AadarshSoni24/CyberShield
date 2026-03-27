@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#00e676;--red:#ff1744;--yellow:#ffd740;--blue:#40c4ff;--orange:#ff9100;
+  --dark:#0a0e17;--panel:#0f1623;--panel2:#141d2e;--border:#1e2d45;
+  --text:#b8d4f0;--dim:#4a6a85;--white:#e8f4ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;min-height:100vh;background:var(--dark);color:var(--text);
+  font-family:'Inter',sans-serif;}
+body::after{content:'';position:fixed;inset:0;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.015) 2px,rgba(0,0,0,.015) 4px);
+  pointer-events:none;}
+
+/* ── HEADER ── */
+.header{background:rgba(10,14,23,.97);border-bottom:1px solid var(--border);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);}
+.header-logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--white);}
+.header-logo span{color:var(--green);}
+.header-right{display:flex;align-items:center;gap:14px;}
+.live-badge{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--green);letter-spacing:2px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.refresh-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--text);padding:6px 14px;font-size:12px;cursor:pointer;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;transition:all .2s;}
+.refresh-btn:hover{background:rgba(0,230,118,.1);border-color:var(--green);color:var(--green);}
+
+/* ── MAIN ── */
+.main{max-width:960px;margin:0 auto;padding:28px 20px;}
+
+/* ── YOUR RANK BANNER ── */
+#yourRankBanner{background:rgba(255,215,64,.06);border:1px solid rgba(255,215,64,.25);
+  border-radius:6px;padding:16px 24px;margin-bottom:24px;display:none;
+  align-items:center;justify-content:space-between;gap:16px;}
+#yourRankBanner.show{display:flex;}
+.yr-left{display:flex;align-items:center;gap:14px;}
+.yr-rank{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--yellow);}
+.yr-name{font-size:16px;font-weight:700;color:var(--white);}
+.yr-sub{font-size:12px;color:var(--dim);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+.yr-climb{font-size:13px;color:var(--blue);font-family:'JetBrains Mono',monospace;
+  background:rgba(64,196,255,.08);border:1px solid rgba(64,196,255,.2);
+  padding:8px 16px;border-radius:4px;line-height:1.5;}
+
+/* ── TOP 3 ── */
+.top3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:14px;margin-bottom:28px;}
+.top3-card{background:var(--panel);border:1px solid var(--border);
+  border-radius:6px;padding:20px 16px;text-align:center;position:relative;}
+.top3-card.gold{border-color:rgba(255,215,64,.4);background:rgba(255,215,64,.04);}
+.top3-card.silver{border-color:rgba(192,192,192,.3);background:rgba(192,192,192,.03);}
+.top3-card.bronze{border-color:rgba(205,127,50,.3);background:rgba(205,127,50,.03);}
+.top3-medal{font-size:32px;margin-bottom:8px;}
+.top3-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:var(--white);margin-bottom:4px;}
+.top3-score{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--blue);}
+.top3-stats{display:flex;justify-content:center;gap:12px;margin-top:10px;flex-wrap:wrap;}
+.top3-stat{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;
+  background:rgba(0,0,0,.2);padding:3px 8px;border-radius:3px;}
+
+/* ── TABLE ── */
+.section-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;
+  color:var(--dim);text-transform:uppercase;margin-bottom:12px;}
+.lb-table{width:100%;border-collapse:collapse;}
+.lb-table th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;
+  color:var(--dim);text-transform:uppercase;padding:10px 14px;
+  border-bottom:1px solid var(--border);text-align:left;font-weight:600;}
+.lb-table th.num{text-align:right;}
+.lb-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.04);
+  font-size:13px;vertical-align:middle;}
+.lb-table tr:hover td{background:rgba(255,255,255,.03);}
+.lb-table tr.you td{background:rgba(255,215,64,.04);border-left:3px solid var(--yellow);}
+
+.rank-cell{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  color:var(--dim);width:48px;}
+.rank-cell.r1{color:var(--yellow);}
+.rank-cell.r2{color:#c0c0c0;}
+.rank-cell.r3{color:#cd7f32;}
+
+.player-cell{display:flex;flex-direction:column;gap:2px;}
+.player-name{font-weight:700;color:var(--white);font-size:14px;}
+.player-profile{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+
+.score-cell{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+  color:var(--blue);text-align:right;}
+.stat-cell{font-family:'JetBrains Mono',monospace;font-size:12px;
+  color:var(--text);text-align:right;}
+.streak-cell{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  color:var(--orange);text-align:right;}
+
+.accuracy-bar-wrap{display:flex;align-items:center;gap:8px;}
+.accuracy-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px;min-width:60px;}
+.accuracy-bar-fill{height:100%;background:var(--green);border-radius:2px;transition:width 1s ease;}
+.accuracy-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);width:34px;text-align:right;}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);
+  padding:16px 18px;border-radius:6px;}
+.stat-card-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--blue);}
+.stat-card-lbl{font-size:10px;letter-spacing:2px;color:var(--dim);
+  text-transform:uppercase;margin-top:4px;font-family:'JetBrains Mono',monospace;}
+
+/* loading */
+.loading{text-align:center;padding:40px;color:var(--dim);
+  font-family:'JetBrains Mono',monospace;font-size:13px;}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--border);
+  border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;
+  margin-right:10px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.empty{text-align:center;padding:48px;color:var(--dim);
+  font-family:'JetBrains Mono',monospace;font-size:13px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">CYBER<span>SHIELD</span> — 🏆 LEADERBOARD</div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    <button class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+    <button class="refresh-btn" onclick="window.close()">✕ Close</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- YOUR RANK BANNER -->
+  <div id="yourRankBanner">
+    <div class="yr-left">
+      <div class="yr-rank" id="yrRank">#—</div>
+      <div>
+        <div class="yr-name" id="yrName">You</div>
+        <div class="yr-sub" id="yrSub">Score: — | Accuracy: —</div>
+      </div>
+    </div>
+    <div class="yr-climb" id="yrClimb">Keep playing to climb the ranks!</div>
+  </div>
+
+  <!-- GLOBAL STATS -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-card-val" id="statPlayers">—</div><div class="stat-card-lbl">Total Players</div></div>
+    <div class="stat-card"><div class="stat-card-val" id="statThreats">—</div><div class="stat-card-lbl">Threats Stopped</div></div>
+    <div class="stat-card"><div class="stat-card-val" id="statStreak">—</div><div class="stat-card-lbl">Longest Streak</div></div>
+    <div class="stat-card"><div class="stat-card-val" id="statAvgAcc">—</div><div class="stat-card-lbl">Avg Accuracy</div></div>
+  </div>
+
+  <!-- TOP 3 -->
+  <div class="section-title">// TOP DEFENDERS</div>
+  <div class="top3" id="top3Container">
+    <div class="loading"><span class="spinner"></span>Loading...</div>
+  </div>
+
+  <!-- FULL TABLE -->
+  <div class="section-title" style="margin-top:24px;">// ALL PLAYERS</div>
+  <div id="tableContainer">
+    <div class="loading"><span class="spinner"></span>Loading leaderboard...</div>
+  </div>
+</div>
+
+<script>
+const API = 'http://127.0.0.1:8000';
+
+// Get current player name from URL params if opened from game
+const params = new URLSearchParams(window.location.search);
+const myName = params.get('name') || '';
+const mySession = params.get('session') || '';
+
+let allPlayers = [];
+
+async function loadData(){
+  try{
+    const [lbRes, usersRes] = await Promise.all([
+      fetch(`${API}/leaderboard/?top=100`),
+      fetch(`${API}/admin/users/`)
+    ]);
+    const lb = await lbRes.json();
+    const users = await usersRes.json();
+
+    // Merge data — leaderboard has scores, users has risk profiles
+    allPlayers = lb.map((p, i) => {
+      const u = users.find(u => u.session_id === p.session_id) || {};
+      return {
+        rank: i + 1,
+        name: p.name || u.name || 'Anonymous',
+        session_id: p.session_id,
+        score: p.score || 0,
+        accuracy: p.accuracy || u.accuracy || 0,
+        level: p.level_reached || u.level_reached || 'RECRUIT',
+        threats: u.threats_stopped || 0,
+        streak: u.max_streak || 0,
+        fastest: u.fastest_clear || 0,
+        profile: u.vulnerability_profile || 'Analyst',
+      };
+    });
+
+    renderStats();
+    renderTop3();
+    renderTable();
+    renderYourRank();
+  } catch(e){
+    document.getElementById('tableContainer').innerHTML =
+      '<div class="empty">⚠ Backend not reachable — make sure python main.py is running</div>';
+    document.getElementById('top3Container').innerHTML = '';
+  }
+}
+
+function renderStats(){
+  document.getElementById('statPlayers').textContent = allPlayers.length;
+  const totalThreats = allPlayers.reduce((s,p) => s + (p.threats||0), 0);
+  document.getElementById('statThreats').textContent = totalThreats || '—';
+  const maxStreak = Math.max(...allPlayers.map(p => p.streak||0), 0);
+  document.getElementById('statStreak').textContent = maxStreak || '—';
+  const avgAcc = allPlayers.length
+    ? Math.round(allPlayers.reduce((s,p) => s + p.accuracy, 0) / allPlayers.length)
+    : 0;
+  document.getElementById('statAvgAcc').textContent = avgAcc ? avgAcc + '%' : '—';
+}
+
+function renderTop3(){
+  const top = allPlayers.slice(0, 3);
+  if(!top.length){
+    document.getElementById('top3Container').innerHTML = '<div class="empty" style="grid-column:1/-1">No players yet</div>';
+    return;
+  }
+  const medals = ['gold','silver','bronze'];
+  const icons = ['🥇','🥈','🥉'];
+  // Reorder: 2nd, 1st, 3rd for podium effect
+  const order = top.length >= 3 ? [1,0,2] : top.length === 2 ? [1,0] : [0];
+  let html = '';
+  // Fill 3 slots
+  for(let i = 0; i < 3; i++){
+    const p = top[i];
+    if(!p){ html += `<div></div>`; continue; }
+    html += `<div class="top3-card ${medals[i]}">
+      <div class="top3-medal">${icons[i]}</div>
+      <div class="top3-name">${p.name}</div>
+      <div class="top3-score">${p.score.toLocaleString()}</div>
+      <div class="top3-stats">
+        <div class="top3-stat">🎯 ${p.accuracy}%</div>
+        <div class="top3-stat">⚡ ${p.level}</div>
+        ${p.streak ? `<div class="top3-stat">🔥 ${p.streak}</div>` : ''}
+      </div>
+    </div>`;
+  }
+  document.getElementById('top3Container').innerHTML = html;
+}
+
+function renderTable(){
+  if(!allPlayers.length){
+    document.getElementById('tableContainer').innerHTML =
+      '<div class="empty">No players yet. Be the first to play!</div>';
+    return;
+  }
+  let html = `<table class="lb-table">
+    <thead><tr>
+      <th>RANK</th>
+      <th>PLAYER</th>
+      <th class="num">SCORE</th>
+      <th class="num">THREATS STOPPED</th>
+      <th class="num">BEST STREAK</th>
+      <th class="num">ACCURACY</th>
+      <th class="num">LEVEL</th>
+    </tr></thead><tbody>`;
+
+  allPlayers.forEach((p, i) => {
+    const rankClass = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+    const isYou = myName && p.name.toLowerCase() === myName.toLowerCase();
+    const rankIcon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + p.rank;
+    html += `<tr class="${isYou ? 'you' : ''}">
+      <td><div class="rank-cell ${rankClass}">${rankIcon}</div></td>
+      <td><div class="player-cell">
+        <div class="player-name">${p.name}${isYou ? ' 👈 You' : ''}</div>
+        <div class="player-profile">${p.profile}</div>
+      </div></td>
+      <td><div class="score-cell">${p.score.toLocaleString()}</div></td>
+      <td><div class="stat-cell">${p.threats || '—'}</div></td>
+      <td><div class="streak-cell">${p.streak ? '🔥 ' + p.streak : '—'}</div></td>
+      <td><div class="accuracy-bar-wrap">
+        <div class="accuracy-bar-bg"><div class="accuracy-bar-fill" style="width:${p.accuracy}%"></div></div>
+        <div class="accuracy-num">${p.accuracy}%</div>
+      </div></td>
+      <td><div class="stat-cell">${p.level}</div></td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('tableContainer').innerHTML = html;
+}
+
+function renderYourRank(){
+  if(!myName) return;
+  const me = allPlayers.find(p => p.name.toLowerCase() === myName.toLowerCase());
+  if(!me) return;
+  document.getElementById('yourRankBanner').classList.add('show');
+  document.getElementById('yrRank').textContent = '#' + me.rank;
+  document.getElementById('yrName').textContent = me.name;
+  document.getElementById('yrSub').textContent =
+    `Score: ${me.score.toLocaleString()} | Accuracy: ${me.accuracy}% | Level: ${me.level}`;
+
+  // Climbing mechanic
+  if(me.rank === 1){
+    document.getElementById('yrClimb').textContent = '👑 You are #1 — Top Defender!';
+  } else {
+    const above = allPlayers[me.rank - 2];
+    const diff = above.score - me.score;
+    document.getElementById('yrClimb').innerHTML =
+      `You are <b>#${me.rank}</b> — Beat <b>#${me.rank - 1} ${above.name}</b><br>Need <b>${diff} more points</b> to climb! 🚀`;
+  }
+}
+
+// Auto refresh every 30 seconds
+loadData();
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>

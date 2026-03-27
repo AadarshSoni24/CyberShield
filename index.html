@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Security Awareness Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#00e676;--red:#ff1744;--yellow:#ffd740;--blue:#40c4ff;--orange:#ff9100;
+  --dark:#0a0e17;--panel:#0f1623;--panel2:#141d2e;--border:#1e2d45;
+  --text:#b8d4f0;--dim:#4a6a85;--white:#e8f4ff;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100vw;height:100vh;overflow:hidden;background:var(--dark);color:var(--text);font-family:'Inter',sans-serif;}
+
+/* scanline overlay */
+body::after{content:'';position:fixed;inset:0;z-index:9999;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.018) 2px,rgba(0,0,0,.018) 4px);pointer-events:none;}
+
+.screen{position:fixed;inset:0;display:none;}
+.screen.active{display:flex;}
+
+/* ======== START SCREEN ======== */
+#startScreen{flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(ellipse at 30% 40%,#0a1a30 0%,#0a0e17 65%);}
+.start-grid{position:absolute;inset:0;opacity:.05;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:50px 50px;animation:gridScroll 25s linear infinite;}
+@keyframes gridScroll{to{background-position:50px 50px;}}
+.start-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:520px;padding:40px 32px;margin:0 auto;width:100%;}
+.logo-badge{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(0,230,118,.07);
+  border:1px solid rgba(0,230,118,.25);padding:5px 16px;border-radius:20px;margin:0 auto 20px;
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);letter-spacing:3px;
+  animation:glowPulse 2.5s ease-in-out infinite;}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,230,118,.15);}50%{box-shadow:0 0 18px 4px rgba(0,230,118,.1);}}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.main-title{font-family:'Syne',sans-serif;font-size:clamp(42px,8vw,82px);font-weight:800;
+  color:var(--white);letter-spacing:2px;line-height:1;
+  text-shadow:0 0 50px rgba(64,196,255,.35);margin-bottom:4px;}
+.main-title span{color:var(--green);}
+.tagline{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);letter-spacing:2px;margin-bottom:32px;}
+.start-form{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;}
+.field-label{display:block;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-bottom:6px;}
+.field-input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  color:var(--white);padding:13px 18px;font-size:15px;font-family:'Inter',sans-serif;
+  font-weight:500;outline:none;border-radius:4px;transition:border-color .25s,box-shadow .25s;}
+.field-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,230,118,.1);}
+.field-input::placeholder{color:var(--dim);}
+.btn-start{background:var(--green);color:#000;border:none;padding:15px 40px;
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all .25s;width:100%;}
+.btn-start:hover{background:#fff;box-shadow:0 0 28px rgba(0,230,118,.35);}
+.start-stats{display:flex;gap:16px;margin-top:24px;justify-content:center;}
+.stat-pill{display:flex;flex-direction:column;align-items:center;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  padding:12px 20px;gap:2px;border-radius:4px;}
+.stat-pill .num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--blue);}
+.stat-pill .lbl{font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;}
+.start-tip{margin:16px auto 0;background:rgba(255,215,64,.05);border:1px solid rgba(255,215,64,.2);
+  padding:10px 16px;font-size:12px;color:var(--dim);line-height:1.6;border-radius:4px;}
+.start-tip span{color:var(--yellow);}
+
+/* ======== DESKTOP ======== */
+#desktopScreen{flex-direction:column;
+  background:radial-gradient(ellipse at 15% 85%,rgba(0,100,200,.1) 0%,transparent 45%),
+             radial-gradient(ellipse at 85% 15%,rgba(0,230,118,.05) 0%,transparent 45%),
+             #0a0e17;}
+
+/* Desktop grid bg */
+#desktopScreen::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(30,45,69,.3) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(30,45,69,.3) 1px,transparent 1px);
+  background-size:60px 60px;z-index:0;}
+
+/* ── TASKBAR ── */
+.taskbar{position:absolute;bottom:0;left:0;right:0;height:44px;
+  background:rgba(10,14,23,.97);border-top:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:12px;z-index:100;backdrop-filter:blur(20px);}
+.taskbar-logo{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--blue);
+  padding:4px 14px;background:rgba(64,196,255,.08);border:1px solid rgba(64,196,255,.2);border-radius:3px;}
+/* taskbar apps removed - now in sidebar */
+.tb-app{display:none;}
+
+/* ── LEFT SIDEBAR ICONS ── */
+.sidebar{position:absolute;left:0;top:0;bottom:44px;width:64px;
+  background:rgba(8,12,20,.95);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0;gap:6px;z-index:10;}
+.sb-icon{display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 6px;width:56px;border-radius:6px;cursor:default;
+  border:1px solid transparent;transition:all .2s;user-select:none;}
+.sb-icon.active{background:rgba(64,196,255,.1);border-color:rgba(64,196,255,.25);}
+.sb-icon .sb-emoji{font-size:20px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5));}
+.sb-icon .sb-label{font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace;
+  letter-spacing:.5px;text-align:center;}
+.sb-icon.active .sb-label{color:var(--blue);}
+.sb-divider{width:32px;height:1px;background:var(--border);margin:4px 0;}
+.taskbar-right{display:flex;align-items:center;gap:10px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);}
+.tb-clock{color:var(--white);font-weight:600;}
+.tb-nav-btn{background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--text);padding:4px 12px;font-size:11px;cursor:pointer;border-radius:3px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:1px;transition:all .2s;}
+.tb-nav-btn:hover{background:rgba(255,215,64,.12);border-color:rgba(255,215,64,.3);color:var(--yellow);}
+.tb-sys-tray{display:flex;align-items:center;gap:10px;padding:0 4px;
+  border-left:1px solid var(--border);margin-left:4px;padding-left:12px;}
+.tb-wifi{font-size:11px;color:var(--green);letter-spacing:-1px;font-family:'JetBrains Mono',monospace;}
+.tb-user{color:var(--dim);font-size:11px;font-weight:600;font-family:'JetBrains Mono',monospace;}
+.threat-status{display:flex;align-items:center;gap:6px;padding:4px 12px;
+  background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.25);
+  color:var(--green);font-size:10px;letter-spacing:1px;border-radius:3px;}
+.threat-status.danger{background:rgba(255,23,68,.1);border-color:rgba(255,23,68,.35);color:var(--red);}
+
+/* ── STREAK BANNER ── */
+#streakBanner{position:absolute;top:60px;left:calc(50% + 32px);transform:translateX(-50%);
+  background:rgba(255,145,0,.12);border:1px solid rgba(255,145,0,.4);
+  padding:6px 20px;z-index:250;font-family:'Syne',sans-serif;font-size:14px;
+  font-weight:800;color:var(--orange);letter-spacing:2px;border-radius:4px;
+  display:none;align-items:center;gap:8px;white-space:nowrap;}
+#streakBanner.show{display:flex;animation:streakPop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes streakPop{from{opacity:0;transform:translateX(-50%) scale(.7);}to{opacity:1;transform:translateX(-50%) scale(1);}}
+
+/* ── TIMER ── */
+.scenario-timer{position:absolute;top:14px;left:calc(50% + 32px);transform:translateX(-50%);
+  background:rgba(10,14,23,.96);border:1px solid var(--border);
+  padding:8px 22px;z-index:300;display:none;align-items:center;gap:12px;
+  backdrop-filter:blur(10px);border-radius:4px;}
+.scenario-timer.active{display:flex;}
+.t-lbl{font-size:10px;letter-spacing:3px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.t-count{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;
+  color:var(--green);min-width:52px;text-align:center;transition:color .3s;}
+.t-count.urgent{color:var(--red);animation:timerBeat .4s ease-in-out infinite;}
+.t-count.tick{animation:tickFlash .1s ease;}
+@keyframes tickFlash{0%{opacity:1;}50%{opacity:.4;}100%{opacity:1;}}
+@keyframes timerBeat{0%,100%{text-shadow:0 0 8px var(--red);}50%{text-shadow:0 0 24px var(--red),0 0 48px rgba(255,23,68,.3);}}
+.t-bar-wrap{width:100px;height:3px;background:var(--border);border-radius:2px;}
+.t-bar{height:100%;background:var(--green);transition:width .9s linear,background .3s;border-radius:2px;}
+
+/* ── SCENARIO BADGE ── */
+.scenario-type-badge{position:absolute;top:14px;left:80px;
+  background:rgba(10,14,23,.95);border:1px solid var(--border);
+  padding:7px 14px;z-index:300;display:none;
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);
+  letter-spacing:2px;border-radius:4px;}
+.scenario-type-badge.active{display:block;}
+
+/* ── HUD ── */
+.hud{position:absolute;top:14px;right:14px;z-index:200;display:flex;flex-direction:column;gap:8px;width:175px;}
+.hud-panel{background:rgba(10,14,23,.9);border:1px solid var(--border);padding:10px 14px;
+  backdrop-filter:blur(10px);border-radius:4px;}
+.hud-lbl{font-size:9px;letter-spacing:3px;color:var(--dim);text-transform:uppercase;
+  font-family:'JetBrains Mono',monospace;margin-bottom:3px;}
+.hud-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--green);}
+.hud-val.red{color:var(--red);}.hud-val.yellow{color:var(--yellow);}
+.health-bar{height:4px;background:var(--border);margin-top:6px;border-radius:2px;}
+.health-fill{height:100%;background:var(--green);transition:width .6s,background .6s;border-radius:2px;}
+.level-badge{background:rgba(64,196,255,.07);border:1px solid rgba(64,196,255,.2);
+  padding:8px 12px;text-align:center;border-radius:4px;}
+.lv-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--blue);letter-spacing:3px;}
+.lv-name{font-size:15px;color:var(--white);font-weight:700;margin-top:2px;font-family:'Syne',sans-serif;}
+
+/* ── INCOMING NOTIFICATION ── */
+#incomingNotif{position:fixed;bottom:60px;right:16px;z-index:500;
+  background:var(--panel2);border:1px solid var(--border);border-left:3px solid var(--blue);
+  padding:14px 18px;width:300px;border-radius:4px;
+  box-shadow:0 12px 40px rgba(0,0,0,.7);cursor:pointer;
+  transform:translateX(120%);transition:transform .35s cubic-bezier(.34,1.2,.64,1);}
+#incomingNotif.show{transform:translateX(0);}
+.in-header{font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;
+  letter-spacing:2px;margin-bottom:6px;}
+.in-title{font-size:14px;color:var(--white);font-weight:700;margin-bottom:3px;}
+.in-body{font-size:12px;color:var(--dim);}
+.in-hint{font-size:11px;color:var(--blue);margin-top:8px;font-family:'JetBrains Mono',monospace;}
+
+/* ── WINDOWS (draggable) ── */
+.win{position:absolute;background:var(--panel);border:1px solid var(--border);
+  box-shadow:0 20px 60px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.02);
+  min-width:320px;z-index:50;border-radius:6px;overflow:hidden;
+  animation:winOpen .22s cubic-bezier(.34,1.4,.64,1);}
+@keyframes winOpen{from{opacity:0;transform:scale(.88) translateY(10px);}to{opacity:1;transform:scale(1);}}
+.win.focused{z-index:60;box-shadow:0 28px 80px rgba(0,0,0,.9);}
+.win-bar{display:flex;align-items:center;padding:9px 12px;gap:8px;
+  background:rgba(0,0,0,.25);border-bottom:1px solid var(--border);cursor:grab;user-select:none;}
+.win-bar:active{cursor:grabbing;}
+.win-btns{display:flex;gap:6px;}
+.wb{width:12px;height:12px;border-radius:50%;border:none;cursor:pointer;transition:filter .15s;}
+.wb:hover{filter:brightness(1.3);}
+.wb.cl{background:#ff5f57;}.wb.mn{background:#febc2e;}.wb.mx{background:#28c840;}
+.win-title{font-size:11px;color:var(--dim);flex:1;text-align:center;letter-spacing:1px;
+  font-family:'JetBrains Mono',monospace;}
+.win-body{padding:16px;}
+
+/* ── EMAIL ── */
+#emailWin{width:660px;top:55px;left:80px;}
+.email-layout{display:flex;min-height:360px;}
+.email-sidebar{width:130px;border-right:1px solid var(--border);padding:8px 0;flex-shrink:0;}
+.email-folder{padding:6px 14px;font-size:13px;cursor:pointer;color:var(--dim);transition:background .2s;}
+.email-folder:hover{background:rgba(255,255,255,.05);color:var(--white);}
+.email-folder.active{color:var(--blue);}
+.email-badge{float:right;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:700;}
+.email-right{flex:1;display:flex;flex-direction:column;}
+.email-item{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;
+  transition:background .2s;position:relative;border-left:3px solid transparent;}
+.email-item.unread{border-left-color:var(--blue);}
+.email-sender{font-weight:700;font-size:13px;color:var(--white);}
+.email-subj{font-size:12px;color:var(--text);margin-top:2px;}
+.email-time{font-size:10px;color:var(--dim);position:absolute;top:10px;right:12px;font-family:'JetBrains Mono',monospace;}
+.email-preview{flex:1;padding:16px;}
+.e-from{font-size:11px;color:var(--dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.e-addr{color:var(--text);background:rgba(255,255,255,.05);padding:2px 8px;border:1px solid var(--border);cursor:pointer;position:relative;border-radius:3px;}
+.e-addr:hover .addr-tooltip{display:block;}
+.addr-tooltip{display:none;position:absolute;top:100%;left:0;background:#000;border:1px solid var(--border);padding:6px 10px;font-size:11px;color:var(--yellow);white-space:nowrap;z-index:999;margin-top:4px;border-radius:3px;}
+.e-subject{font-size:16px;font-weight:700;color:var(--white);margin-bottom:12px;font-family:'Inter',sans-serif;}
+.e-body{font-size:13px;line-height:1.8;color:var(--text);background:rgba(0,0,0,.2);padding:14px;border:1px solid var(--border);border-radius:4px;}
+.e-link{color:#60b4ff;text-decoration:underline;cursor:pointer;padding:1px 4px;position:relative;display:inline-block;}
+.e-link:hover .link-tooltip{display:block;}
+.link-tooltip{display:none;position:absolute;bottom:100%;left:0;background:#000;border:1px solid var(--yellow);padding:5px 10px;font-size:11px;color:var(--yellow);white-space:nowrap;z-index:999;margin-bottom:4px;font-family:'JetBrains Mono',monospace;border-radius:3px;}
+.link-tooltip::before{content:'↗ Goes to: ';color:var(--dim);}
+.e-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+.btn-report{background:rgba(255,23,68,.12);color:var(--red);border:1px solid rgba(255,23,68,.4);
+  padding:9px 18px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:13px;letter-spacing:.5px;transition:all .2s;border-radius:4px;}
+.btn-report:hover{background:var(--red);color:#fff;}
+.btn-legit{background:rgba(0,230,118,.08);color:var(--green);border:1px solid rgba(0,230,118,.35);
+  padding:9px 18px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:13px;transition:all .2s;border-radius:4px;}
+.btn-legit:hover{background:var(--green);color:#000;}
+.btn-inspect{background:rgba(255,215,64,.07);color:var(--yellow);border:1px solid rgba(255,215,64,.25);
+  padding:9px 18px;cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;
+  transition:all .2s;letter-spacing:.5px;border-radius:4px;}
+.btn-inspect:hover{background:rgba(255,215,64,.15);}
+.header-panel{background:rgba(0,0,0,.35);border:1px solid var(--border);padding:12px;
+  margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:11px;display:none;border-radius:4px;}
+.header-panel.show{display:block;}
+.hdr-row{display:flex;gap:10px;margin-bottom:6px;}
+.hdr-key{color:var(--dim);width:110px;flex-shrink:0;}
+.hdr-val{color:var(--text);}
+.hdr-val.suspicious{color:var(--red);font-weight:600;}
+.hdr-val.safe{color:var(--green);font-weight:600;}
+
+/* ── POPUP ── */
+#popupWin{width:400px;top:18%;left:calc(50% + 32px);transform:translateX(-50%);z-index:200;}
+#popupWin .win-bar{background:rgba(20,5,5,.5);border-color:#3a1010;}
+.popup-icon{font-size:50px;text-align:center;margin:8px 0;}
+.popup-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;
+  color:var(--red);text-align:center;margin-bottom:10px;}
+.popup-msg{font-size:13px;color:var(--text);text-align:center;line-height:1.65;margin-bottom:14px;}
+.popup-prog-wrap{height:3px;background:var(--border);margin-bottom:14px;border-radius:2px;}
+.popup-prog{height:100%;background:var(--red);width:100%;border-radius:2px;}
+.popup-actions{display:flex;gap:8px;justify-content:center;}
+.btn-close-pop{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.35);
+  padding:10px 24px;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;
+  font-weight:700;transition:all .2s;border-radius:4px;}
+.btn-close-pop:hover{background:var(--green);color:#000;}
+.btn-install{background:rgba(255,23,68,.12);color:var(--red);border:1px solid rgba(255,23,68,.4);
+  padding:10px 24px;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;
+  font-weight:700;transition:all .2s;border-radius:4px;}
+.btn-install:hover{background:var(--red);color:#fff;}
+
+/* ── LOGIN ── */
+#loginWin{width:380px;top:16%;left:calc(55% + 32px);z-index:200;}
+.fake-bar{background:#141d2e;border:1px solid var(--border);padding:6px 12px;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+  font-family:'JetBrains Mono',monospace;font-size:11px;border-radius:4px;}
+.fake-url-text{color:var(--text);flex:1;word-break:break-all;}
+.lock-icon{font-size:13px;}
+.lock-icon.secure{color:var(--green);}
+.lock-icon.insecure{color:var(--dim);}
+.fake-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;text-align:center;margin:10px 0;}
+.fake-inp{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  color:var(--white);padding:10px 14px;font-size:14px;margin-bottom:10px;outline:none;
+  font-family:'Inter',sans-serif;border-radius:4px;}
+.fake-inp:focus{border-color:var(--blue);}
+.btn-fake-login{width:100%;background:var(--blue);color:#000;border:none;padding:12px;
+  font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
+  letter-spacing:.5px;border-radius:4px;}
+.fake-footer{font-size:10px;color:var(--dim);text-align:center;margin-top:8px;}
+.login-actions{display:flex;gap:8px;margin-top:12px;}
+.btn-close-login{background:rgba(0,230,118,.08);color:var(--green);border:1px solid rgba(0,230,118,.3);
+  padding:8px 16px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:12px;transition:all .2s;border-radius:4px;flex:1;}
+.btn-close-login:hover{background:var(--green);color:#000;}
+.btn-submit-login{background:rgba(255,23,68,.1);color:var(--red);border:1px solid rgba(255,23,68,.35);
+  padding:8px 16px;cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;
+  transition:all .2s;border-radius:4px;flex:1;}
+.btn-submit-login:hover{background:var(--red);color:#fff;}
+
+/* ── DOWNLOAD ── */
+#downloadWin{width:420px;top:20%;left:calc(26% + 32px);z-index:200;}
+.file-preview{background:rgba(0,0,0,.25);border:1px solid var(--border);padding:16px;
+  display:flex;align-items:center;gap:14px;margin-bottom:14px;border-radius:4px;}
+.file-ico{font-size:36px;}
+.file-name{font-size:14px;font-weight:700;color:var(--white);font-family:'JetBrains Mono',monospace;}
+.file-meta{font-size:11px;color:var(--dim);margin-top:4px;font-family:'JetBrains Mono',monospace;}
+.file-src{font-size:11px;color:var(--text);margin-top:2px;}
+.dl-actions{display:flex;gap:8px;margin-top:4px;}
+.btn-decline{background:rgba(0,230,118,.08);color:var(--green);border:1px solid rgba(0,230,118,.3);
+  padding:9px 20px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  transition:all .2s;border-radius:4px;}
+.btn-decline:hover{background:var(--green);color:#000;}
+.btn-accept-dl{background:rgba(255,23,68,.1);color:var(--red);border:1px solid rgba(255,23,68,.35);
+  padding:9px 20px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  transition:all .2s;border-radius:4px;}
+.btn-accept-dl:hover{background:var(--red);color:#fff;}
+
+/* ── SMS ── */
+#smsWin{width:320px;top:26%;left:calc(33% + 32px);z-index:200;}
+.sms-header{font-size:11px;color:var(--dim);margin-bottom:10px;
+  font-family:'JetBrains Mono',monospace;text-align:center;}
+.sms-bubble{background:rgba(64,196,255,.1);border:1px solid rgba(64,196,255,.2);
+  border-radius:12px 12px 12px 2px;padding:12px 14px;margin-bottom:10px;}
+.sms-text{font-size:14px;color:var(--white);line-height:1.6;}
+.sms-link{color:#60b4ff;text-decoration:underline;cursor:pointer;}
+.sms-actions{display:flex;gap:8px;}
+.btn-del-sms{background:rgba(0,230,118,.08);color:var(--green);border:1px solid rgba(0,230,118,.3);
+  padding:8px 16px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:13px;transition:all .2s;border-radius:4px;flex:1;}
+.btn-del-sms:hover{background:var(--green);color:#000;}
+.btn-click-sms{background:rgba(255,23,68,.1);color:var(--red);border:1px solid rgba(255,23,68,.35);
+  padding:8px 16px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:13px;transition:all .2s;border-radius:4px;flex:1;}
+.btn-click-sms:hover{background:var(--red);color:#fff;}
+
+/* ── URL INSPECTOR ── */
+.url-inspector{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);
+  background:rgba(10,14,23,.97);border:1px solid rgba(255,215,64,.5);
+  padding:8px 18px;z-index:400;font-family:'JetBrains Mono',monospace;font-size:12px;
+  display:none;align-items:center;gap:10px;border-radius:4px;}
+.url-inspector.show{display:flex;}
+.url-inspector-label{color:var(--dim);font-size:10px;letter-spacing:2px;}
+.url-inspector-value{color:var(--yellow);font-weight:600;}
+
+/* ── SCREEN FLASH ── */
+#screenFlash{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:0;transition:opacity .15s;}
+#screenFlash.red{background:rgba(255,23,68,.15);}
+#screenFlash.green{background:rgba(0,230,118,.12);}
+
+/* ── COMBO POPUP ── */
+#comboPopup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:800;display:none;flex-direction:column;align-items:center;pointer-events:none;}
+#comboPopup.show{display:flex;animation:comboPop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes comboPop{from{opacity:0;transform:translate(-50%,-50%) scale(.4);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+.combo-text{font-family:'Syne',sans-serif;font-size:clamp(52px,10vw,90px);font-weight:800;
+  color:var(--orange);text-shadow:0 0 40px rgba(255,145,0,.6);line-height:1;}
+.combo-sub{font-size:16px;color:var(--yellow);font-family:'JetBrains Mono',monospace;letter-spacing:3px;}
+
+/* ── ACHIEVEMENT ── */
+#achievementPopup{position:fixed;top:70px;left:50%;transform:translateX(-50%);
+  z-index:700;background:var(--panel2);border:1px solid rgba(255,215,64,.4);
+  padding:14px 24px;border-radius:6px;display:none;align-items:center;gap:14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.7);}
+#achievementPopup.show{display:flex;animation:achIn .4s cubic-bezier(.34,1.4,.64,1);}
+@keyframes achIn{from{opacity:0;transform:translateX(-50%) translateY(-20px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+.ach-icon{font-size:30px;}
+.ach-text{flex:1;}
+.ach-label{font-size:10px;color:var(--yellow);font-family:'JetBrains Mono',monospace;letter-spacing:2px;margin-bottom:3px;}
+.ach-name{font-size:15px;font-weight:700;color:var(--white);font-family:'Syne',sans-serif;}
+
+/* ── FEEDBACK ── */
+#feedbackOverlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.88);
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+#feedbackOverlay.show{display:flex;}
+.feedback-card{background:var(--panel);border:2px solid var(--border);width:540px;
+  max-width:95vw;padding:32px;text-align:center;
+  animation:fbIn .35s cubic-bezier(.34,1.4,.64,1);max-height:92vh;overflow-y:auto;border-radius:8px;}
+@keyframes fbIn{from{opacity:0;transform:scale(.82);}to{opacity:1;transform:scale(1);}}
+.feedback-card.correct{border-color:var(--green);}
+.feedback-card.incorrect{border-color:var(--red);}
+.fb-icon{font-size:56px;margin-bottom:12px;}
+.fb-result{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:8px;}
+.fb-result.correct{color:var(--green);}.fb-result.incorrect{color:var(--red);}
+.fb-pts{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;margin-bottom:14px;}
+.fb-pts.correct{color:var(--green);}.fb-pts.incorrect{color:var(--red);}
+.fb-type-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:11px;
+  letter-spacing:2px;font-family:'JetBrains Mono',monospace;margin-bottom:14px;}
+.fb-type-badge.threat{background:rgba(255,23,68,.12);color:var(--red);border:1px solid rgba(255,23,68,.3);}
+.fb-type-badge.legit{background:rgba(64,196,255,.12);color:var(--blue);border:1px solid rgba(64,196,255,.3);}
+.fb-explain{font-size:14px;color:var(--text);line-height:1.75;margin-bottom:16px;text-align:left;}
+.fb-clues{text-align:left;background:rgba(0,0,0,.25);padding:14px;margin-bottom:20px;border-radius:4px;}
+.fb-clues h4{font-size:10px;letter-spacing:3px;color:var(--dim);margin-bottom:8px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;}
+.fb-clues ul{list-style:none;}
+.fb-clues ul li{font-size:13px;color:var(--text);padding:3px 0;}
+.fb-clues ul li::before{content:'▸ ';color:var(--yellow);}
+.btn-next{background:var(--blue);color:#000;border:none;padding:13px 44px;
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:800;letter-spacing:2px;
+  cursor:pointer;border-radius:4px;transition:all .25s;}
+.btn-next:hover{background:var(--green);}
+
+/* ── LEVEL UP ── */
+#levelupOverlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.93);
+  display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px);}
+#levelupOverlay.show{display:flex;animation:lvlIn .3s ease;}
+@keyframes lvlIn{from{opacity:0;}to{opacity:1;}}
+.lu-card{text-align:center;animation:luBounce .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes luBounce{from{transform:scale(.3) translateY(60px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+.lu-badge{font-size:80px;margin-bottom:8px;animation:luSpin 1s ease;}
+@keyframes luSpin{from{transform:rotate(-180deg) scale(0);}to{transform:rotate(0) scale(1);}}
+.lu-text{font-family:'Syne',sans-serif;font-size:clamp(36px,8vw,72px);font-weight:800;
+  color:var(--yellow);text-shadow:0 0 50px rgba(255,215,64,.5);margin-bottom:8px;}
+.lu-sub{font-size:16px;color:var(--text);margin-bottom:6px;}
+.lu-name{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--blue);margin-bottom:10px;}
+.lu-tip{font-size:13px;color:var(--dim);margin-bottom:28px;max-width:400px;line-height:1.6;}
+
+/* ── GAME OVER ── */
+#gameOverScreen{flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(ellipse at center,#150508 0%,#0a0e17 65%);}
+.go-title{font-family:'Syne',sans-serif;font-size:clamp(28px,6vw,72px);font-weight:800;
+  color:var(--red);text-shadow:0 0 50px rgba(255,23,68,.45);animation:glitch 3.5s infinite;}
+@keyframes glitch{0%,93%,100%{transform:none;text-shadow:0 0 50px rgba(255,23,68,.45);}
+  94%{transform:skewX(-4deg);text-shadow:-2px 0 var(--blue),2px 0 var(--green);}
+  96%{transform:skewX(4deg);text-shadow:2px 0 var(--blue),-2px 0 var(--green);}}
+@keyframes glitchFast{
+  0%,100%{transform:none;text-shadow:0 0 50px rgba(255,23,68,.6);}
+  10%{transform:skewX(-8deg) translateX(-3px);text-shadow:-4px 0 var(--blue),4px 0 var(--green),0 0 30px var(--red);}
+  20%{transform:skewX(8deg) translateX(3px);text-shadow:4px 0 var(--blue),-4px 0 var(--green);}
+  30%{transform:none;text-shadow:0 0 50px rgba(255,23,68,.6);}
+  40%{transform:skewX(-5deg);text-shadow:-3px 0 var(--yellow),3px 0 var(--red);}
+  50%{transform:skewX(5deg) scaleX(1.02);text-shadow:3px 0 var(--blue),-3px 0 var(--yellow);}
+  60%{transform:none;}
+  70%{transform:translateX(-2px) skewX(-3deg);text-shadow:-2px 0 var(--green),2px 0 var(--blue);}
+  80%{transform:translateX(2px) skewX(3deg);}
+  90%{transform:none;text-shadow:0 0 60px rgba(255,23,68,.8);}
+}
+.go-title.compromised{animation:glitchFast .6s infinite !important;}
+.go-sub{font-size:13px;color:var(--dim);font-family:'JetBrains Mono',monospace;letter-spacing:2px;}
+.final-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(560px,90vw);}
+.final-stat{background:rgba(255,255,255,.04);border:1px solid var(--border);padding:18px;text-align:center;border-radius:4px;}
+.fs-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--blue);}
+.fs-lbl{font-size:10px;letter-spacing:2px;color:var(--dim);text-transform:uppercase;margin-top:4px;}
+.threat-breakdown{width:min(560px,90vw);}
+.threat-breakdown h3{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--dim);margin-bottom:10px;}
+.tb-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.tb-lbl{font-size:12px;color:var(--text);width:130px;flex-shrink:0;}
+.tb-track{flex:1;height:5px;background:var(--border);border-radius:3px;}
+.tb-fill{height:100%;background:var(--green);transition:width 1.2s ease;border-radius:3px;}
+.tb-fill.red{background:var(--red);}
+.tb-pct{font-size:11px;color:var(--dim);width:34px;text-align:right;font-family:'JetBrains Mono',monospace;}
+
+/* Profile card */
+.profile-card{background:var(--panel2);border:1px solid var(--border);
+  padding:20px 28px;width:min(560px,90vw);border-radius:6px;text-align:left;}
+.pc-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--dim);margin-bottom:14px;}
+.pc-profile{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--yellow);margin-bottom:8px;}
+.pc-desc{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:14px;}
+.pc-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;}
+.pc-key{color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.pc-val{color:var(--white);font-weight:600;}
+
+.grade-badge{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;
+  padding:12px 28px;border:3px solid;margin-bottom:4px;display:inline-block;border-radius:4px;}
+.go-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+.btn-restart{background:transparent;color:var(--green);border:2px solid var(--green);
+  padding:12px 32px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  letter-spacing:2px;cursor:pointer;transition:all .25s;border-radius:4px;}
+.btn-restart:hover{background:var(--green);color:#000;}
+.btn-go-lb{background:rgba(255,215,64,.08);color:var(--yellow);border:2px solid rgba(255,215,64,.4);
+  padding:12px 24px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  letter-spacing:1px;cursor:pointer;transition:all .25s;border-radius:4px;}
+.btn-go-lb:hover{background:var(--yellow);color:#000;}
+.btn-go-profile{background:rgba(64,196,255,.08);color:var(--blue);border:2px solid rgba(64,196,255,.3);
+  padding:12px 24px;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;
+  letter-spacing:1px;cursor:pointer;transition:all .25s;border-radius:4px;}
+.btn-go-profile:hover{background:var(--blue);color:#000;}
+
+/* ── GENERAL NOTIFICATION ── */
+.notif{position:fixed;top:60px;right:16px;z-index:450;background:var(--panel2);
+  border:1px solid var(--border);border-left:4px solid var(--blue);
+  padding:12px 16px;width:280px;animation:notifIn .3s ease;
+  box-shadow:0 8px 30px rgba(0,0,0,.5);transition:opacity .4s;border-radius:0 4px 4px 0;}
+.notif.warn{border-left-color:var(--red);}
+.notif.ok{border-left-color:var(--green);}
+.notif.info{border-left-color:var(--blue);}
+@keyframes notifIn{from{opacity:0;transform:translateX(110%);}to{opacity:1;transform:translateX(0);}}
+.notif-title{font-weight:700;font-size:13px;color:var(--white);margin-bottom:3px;}
+.notif-body{font-size:12px;color:var(--dim);}
+
+/* ── MISSION BRIEFING OVERLAY ── */
+#missionBriefing{
+  position:fixed;inset:0;z-index:700;
+  background:rgba(0,0,0,.92);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);
+}
+#missionBriefing.show{display:flex;}
+
+.mb-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  width:min(400px,92vw);
+  border-radius:8px;
+  overflow:hidden;
+  animation:mbIn .35s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes mbIn{
+  from{opacity:0;transform:scale(.75) translateY(30px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+
+.mb-header{
+  padding:10px 20px;
+  background:rgba(0,0,0,.3);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.mb-header-left{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:3px;color:var(--dim);
+}
+.mb-scenario-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--dim);letter-spacing:2px;
+}
+
+.mb-body{padding:18px 20px 14px;}
+
+.mb-type-row{
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;
+}
+.mb-type-icon{font-size:28px;}
+.mb-type-label{
+  font-family:'Inter',sans-serif;
+  font-size:10px;font-weight:600;
+  letter-spacing:2px;color:var(--dim);
+  text-transform:uppercase;
+}
+.mb-type-name{
+  font-family:'Inter',sans-serif;
+  font-size:16px;font-weight:800;
+  color:var(--white);margin-top:2px;
+}
+
+.mb-divider{
+  height:1px;background:var(--border);margin:16px 0;
+}
+
+.mb-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;
+}
+.mb-stat{
+  background:rgba(0,0,0,.25);
+  border:1px solid var(--border);
+  padding:8px 12px;border-radius:4px;
+}
+.mb-stat-label{
+  font-size:9px;letter-spacing:1px;color:var(--dim);
+  font-family:'Inter',sans-serif;margin-bottom:3px;
+  text-transform:uppercase;font-weight:600;
+}
+.mb-stat-value{
+  font-family:'Inter',sans-serif;
+  font-size:14px;font-weight:800;color:var(--white);
+}
+
+.mb-objective{display:none;}
+
+.mb-difficulty{
+  display:flex;align-items:center;gap:8px;margin-bottom:20px;
+}
+.mb-diff-label{
+  font-size:10px;letter-spacing:2px;color:var(--dim);
+  font-family:'JetBrains Mono',monospace;
+}
+.mb-stars{font-size:16px;letter-spacing:2px;}
+
+.mb-btn{
+  width:100%;background:var(--green);color:#000;border:none;
+  padding:11px;font-family:'Inter',sans-serif;
+  font-size:13px;font-weight:800;letter-spacing:1px;
+  cursor:pointer;border-radius:4px;transition:all .2s;
+  animation:btnPulse 1.5s ease-in-out infinite;
+}
+.mb-btn:hover{background:#fff;animation:none;}
+@keyframes btnPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(0,230,118,.3);}
+  50%{box-shadow:0 0 0 8px rgba(0,230,118,.0);}
+}
+
+.mb-footer{
+  padding:8px 16px;background:rgba(0,0,0,.2);
+  border-top:1px solid var(--border);
+  font-size:10px;color:var(--dim);text-align:center;
+  font-family:'Inter',sans-serif;letter-spacing:.5px;
+}
+
+/* ── SKILL TREE ── */
+.skill-tree{display:flex;gap:0;align-items:center;justify-content:center;
+  margin:20px 0;flex-wrap:nowrap;}
+.skill-node{display:flex;flex-direction:column;align-items:center;gap:6px;
+  position:relative;cursor:default;}
+.skill-node-circle{width:52px;height:52px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:rgba(0,0,0,.4);transition:all .3s;}
+.skill-node.unlocked .skill-node-circle{border-color:var(--green);
+  background:rgba(0,230,118,.1);box-shadow:0 0 16px rgba(0,230,118,.2);}
+.skill-node.current .skill-node-circle{border-color:var(--yellow);
+  background:rgba(255,215,64,.12);box-shadow:0 0 20px rgba(255,215,64,.3);
+  animation:skillPulse 1.5s ease-in-out infinite;}
+@keyframes skillPulse{0%,100%{box-shadow:0 0 20px rgba(255,215,64,.3);}
+  50%{box-shadow:0 0 35px rgba(255,215,64,.6);}}
+.skill-node.locked .skill-node-circle{opacity:.4;}
+.skill-node-name{font-size:10px;font-family:'JetBrains Mono',monospace;
+  letter-spacing:1px;color:var(--dim);text-align:center;}
+.skill-node.unlocked .skill-node-name{color:var(--green);}
+.skill-node.current .skill-node-name{color:var(--yellow);}
+.skill-node-pts{font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.skill-connector{width:40px;height:2px;background:var(--border);margin-bottom:22px;}
+.skill-connector.done{background:var(--green);}
+.skill-unlocks{font-size:11px;color:var(--blue);text-align:center;
+  font-family:'JetBrains Mono',monospace;margin-top:4px;
+  background:rgba(64,196,255,.06);border:1px solid rgba(64,196,255,.15);
+  padding:8px 16px;border-radius:4px;max-width:360px;}
+
+/* particles */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+.pt{position:absolute;width:2px;height:2px;border-radius:50%;opacity:0;animation:ptFloat linear infinite;}
+@keyframes ptFloat{0%{opacity:0;transform:translateY(100vh);}10%{opacity:.4;}90%{opacity:.4;}100%{opacity:0;transform:translateY(-80px);}}
+#matrixCanvas{position:absolute;inset:0;opacity:.18;}
+</style>
+</head>
+<body>
+<div class="particles" id="particles"></div>
+
+<!-- START SCREEN -->
+<div class="screen active" id="startScreen">
+  <div class="start-grid"></div>
+  <div class="start-content">
+    <div class="logo-badge"><div class="logo-dot"></div>LIVE SIMULATION v3.0</div>
+    <h1 class="main-title">CYBER<span>SHIELD</span></h1>
+    <p class="tagline">// SECURITY AWARENESS TRAINING PLATFORM</p>
+    <div class="start-form">
+      <div>
+        <label class="field-label">Your Name</label>
+        <input class="field-input" id="nameInput" type="text" placeholder="Enter your name to begin..." maxlength="24">
+      </div>
+      <button class="btn-start" onclick="startGame()">⚡ Start Training</button>
+    </div>
+    <div class="start-stats">
+      <div class="stat-pill"><div class="num">18</div><div class="lbl">Scenarios</div></div>
+      <div class="stat-pill"><div class="num">40%</div><div class="lbl">Are Legit</div></div>
+      <div class="stat-pill"><div class="num">4</div><div class="lbl">Levels</div></div>
+    </div>
+    <div class="start-tip">
+      ⚠ <span>Important:</span> Not every message is fake. If you mark a real email as suspicious, you lose points AND health. Read carefully before deciding.
+    </div>
+  </div>
+</div>
+
+<!-- DESKTOP SCREEN -->
+<div class="screen" id="desktopScreen">
+  <div class="scenario-timer" id="scenarioTimer">
+    <span class="t-lbl">TIME</span>
+    <span class="t-count" id="timerCount">30</span>
+    <div class="t-bar-wrap"><div class="t-bar" id="timerBar"></div></div>
+  </div>
+  <div class="scenario-type-badge" id="scenarioTypeBadge">📧 EMAIL</div>
+  <div id="streakBanner">🔥 <span id="streakText">3 IN A ROW!</span></div>
+
+  <div class="hud">
+    <div class="hud-panel">
+      <div class="hud-lbl">SCORE</div>
+      <div class="hud-val" id="scoreDisplay">0</div>
+    </div>
+    <div class="hud-panel">
+      <div class="hud-lbl">SYSTEM HEALTH</div>
+      <div class="hud-val" id="healthDisplay">100%</div>
+      <div class="health-bar"><div class="health-fill" id="healthFill" style="width:100%"></div></div>
+    </div>
+    <div class="hud-panel">
+      <div class="hud-lbl">ACCURACY</div>
+      <div class="hud-val yellow" id="accuracyDisplay">--</div>
+    </div>
+    <div class="level-badge">
+      <div class="lv-num" id="levelNum">LEVEL 1</div>
+      <div class="lv-name" id="levelName">RECRUIT</div>
+    </div>
+  </div>
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-icon" id="sbInbox"><div class="sb-emoji">📧</div><div class="sb-label">Inbox</div></div>
+    <div class="sb-icon" id="sbBrowser"><div class="sb-emoji">🌐</div><div class="sb-label">Browser</div></div>
+    <div class="sb-icon" id="sbMessages"><div class="sb-emoji">💬</div><div class="sb-label">Messages</div></div>
+    <div class="sb-divider"></div>
+    <div class="sb-icon" id="sbFiles"><div class="sb-emoji">📁</div><div class="sb-label">Files</div></div>
+    <div class="sb-icon" id="sbSecurity"><div class="sb-emoji">🛡️</div><div class="sb-label">Security</div></div>
+  </div>
+
+  <div class="taskbar">
+    <div class="taskbar-logo">⚙ CS-OS</div>
+    <div style="flex:1;"></div>
+    <div class="taskbar-right">
+      <button class="tb-nav-btn" onclick="window.open('leaderboard.html?name='+encodeURIComponent(G.name),'_blank')">🏆 Leaderboard</button>
+      <button class="tb-nav-btn" id="btnMyProfile" onclick="openMyProfile()" title="View your stats after playing">👤 My Stats</button>
+      <div class="threat-status" id="threatStatus"><span>●</span> SECURE</div>
+      <div class="tb-sys-tray">
+        <span class="tb-wifi">▂▄▆█</span>
+        <div class="tb-clock" id="tbClock">12:00</div>
+        <div class="tb-user" id="tbUser">USER</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL WINDOW -->
+  <div class="win" id="emailWin" style="display:none;">
+    <div class="win-bar">
+      <div class="win-btns"><div class="wb cl"></div><div class="wb mn"></div><div class="wb mx"></div></div>
+      <div class="win-title">📧 INBOX — CYBERMAIL</div>
+    </div>
+    <div class="win-body">
+      <div class="email-layout">
+        <div class="email-sidebar">
+          <div class="email-folder active">📥 Inbox <span class="email-badge">1</span></div>
+          <div class="email-folder">📤 Sent</div>
+          <div class="email-folder">🗑️ Trash</div>
+        </div>
+        <div class="email-right">
+          <div id="emailList"></div>
+          <div class="email-preview" id="emailPreview">
+            <div style="color:var(--dim);font-size:13px;padding:20px;text-align:center;">Select an email to read</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP WINDOW -->
+  <div class="win" id="popupWin" style="display:none;">
+    <div class="win-bar">
+      <div class="win-btns"><div class="wb cl"></div><div class="wb mn"></div><div class="wb mx"></div></div>
+      <div class="win-title" id="popupWinTitle">⚠ SYSTEM ALERT</div>
+    </div>
+    <div class="win-body">
+      <div class="popup-icon" id="popupIcon">⚠️</div>
+      <div class="popup-title" id="popupTitle">ALERT</div>
+      <div class="popup-msg" id="popupMsg"></div>
+      <div class="popup-prog-wrap"><div class="popup-prog" id="popupProg"></div></div>
+      <div class="popup-actions">
+        <button class="btn-close-pop" id="btnClosePopup">✕ Close — It's Fake</button>
+        <button class="btn-install" id="btnInstall">⬇ Install / Allow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN WINDOW -->
+  <div class="win" id="loginWin" style="display:none;">
+    <div class="win-bar">
+      <div class="win-btns"><div class="wb cl"></div><div class="wb mn"></div><div class="wb mx"></div></div>
+      <div class="win-title">🌐 LOGIN PAGE</div>
+    </div>
+    <div class="win-body">
+      <div class="fake-bar">
+        <span class="lock-icon" id="loginLockIcon">🔒</span>
+        <span class="fake-url-text" id="fakeUrl">https://accounts.example.com</span>
+      </div>
+      <div class="fake-logo" id="fakeSiteName">Site</div>
+      <input class="fake-inp" type="text" placeholder="Email or username">
+      <input class="fake-inp" type="password" placeholder="Password">
+      <button class="btn-fake-login">Sign In →</button>
+      <div class="fake-footer" id="fakeFooter">© 2024 All rights reserved</div>
+      <div class="login-actions">
+        <button class="btn-close-login" id="btnCloseLogin">🚫 Close — Suspicious</button>
+        <button class="btn-submit-login" id="btnSubmitLogin">Enter Credentials</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOWNLOAD WINDOW -->
+  <div class="win" id="downloadWin" style="display:none;">
+    <div class="win-bar">
+      <div class="win-btns"><div class="wb cl"></div><div class="wb mn"></div><div class="wb mx"></div></div>
+      <div class="win-title">⬇ DOWNLOAD PROMPT</div>
+    </div>
+    <div class="win-body">
+      <div class="file-preview">
+        <div class="file-ico" id="dlIcon">📦</div>
+        <div>
+          <div class="file-name" id="dlFileName">file.exe</div>
+          <div class="file-meta" id="dlMeta">Size: — | Type: —</div>
+          <div class="file-src" id="dlSrc">Source: —</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text);margin-bottom:12px;" id="dlMsg"></p>
+      <div class="dl-actions">
+        <button class="btn-decline" id="btnDeclineDl">🚫 Decline</button>
+        <button class="btn-accept-dl" id="btnAcceptDl">⬇ Download</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SMS WINDOW -->
+  <div class="win" id="smsWin" style="display:none;">
+    <div class="win-bar">
+      <div class="win-btns"><div class="wb cl"></div><div class="wb mn"></div><div class="wb mx"></div></div>
+      <div class="win-title">💬 MESSAGES</div>
+    </div>
+    <div class="win-body">
+      <div class="sms-header" id="smsSender">From: Unknown</div>
+      <div class="sms-bubble"><div class="sms-text" id="smsText">Loading...</div></div>
+      <div class="sms-actions">
+        <button class="btn-del-sms" id="btnDeleteSms">🗑 Delete It</button>
+        <button class="btn-click-sms" id="btnClickSms">🔗 Tap Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- URL INSPECTOR -->
+  <div class="url-inspector" id="urlInspector">
+    <span class="url-inspector-label">LINK GOES TO:</span>
+    <span class="url-inspector-value" id="urlInspectorValue">—</span>
+  </div>
+
+  <!-- INCOMING NOTIFICATION -->
+  <div id="incomingNotif">
+    <div class="in-header" id="inNotifHeader">📧 NEW MESSAGE</div>
+    <div class="in-title" id="inNotifTitle">You have a new message</div>
+    <div class="in-body" id="inNotifBody">Click to open and investigate</div>
+    <div class="in-hint">👆 Click here to open</div>
+  </div>
+</div>
+
+<!-- MISSION BRIEFING -->
+<div id="missionBriefing">
+  <div class="mb-card">
+    <div class="mb-header">
+      <div class="mb-header-left">⚡ INCOMING THREAT</div>
+      <div class="mb-scenario-num" id="mbScenarioNum">SCENARIO 1 / 18</div>
+    </div>
+    <div class="mb-body">
+      <div class="mb-type-row">
+        <div class="mb-type-icon" id="mbTypeIcon">📧</div>
+        <div>
+          <div class="mb-type-label">THREAT TYPE</div>
+          <div class="mb-type-name" id="mbTypeName">Phishing Email</div>
+        </div>
+      </div>
+      <div class="mb-stats">
+        <div class="mb-stat">
+          <div class="mb-stat-label">Time Limit</div>
+          <div class="mb-stat-value" id="mbTime">35 sec</div>
+        </div>
+        <div class="mb-stat">
+          <div class="mb-stat-label">Points at Stake</div>
+          <div class="mb-stat-value" id="mbPoints">100 pts</div>
+        </div>
+        <div class="mb-stat">
+          <div class="mb-stat-label">Difficulty</div>
+          <div class="mb-stat-value mb-stars" id="mbDifficulty">★★☆☆</div>
+        </div>
+        <div class="mb-stat">
+          <div class="mb-stat-label">Current Streak</div>
+          <div class="mb-stat-value" id="mbStreak">0 🔥</div>
+        </div>
+      </div>
+      <div class="mb-objective" id="mbObjective">
+        Analyze the incoming message carefully. Check the sender, inspect any links, and decide — is this a threat or legitimate?
+      </div>
+      <button class="mb-btn" onclick="startScenarioFromBriefing()">
+        ▶ ANALYZE THREAT
+      </button>
+    </div>
+    <div class="mb-footer" id="mbFooter">
+      💡 Tip: Hover over links to see where they really go
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK OVERLAY -->
+<div id="feedbackOverlay">
+  <div class="feedback-card" id="feedbackCard">
+    <div class="fb-icon" id="fbIcon">✅</div>
+    <div class="fb-result" id="fbResult">THREAT BLOCKED</div>
+    <div class="fb-type-badge" id="fbTypeBadge">PHISHING</div>
+    <div class="fb-pts" id="fbPts">+100</div>
+    <div class="fb-explain" id="fbExplain"></div>
+    <div class="fb-clues" id="fbClues" style="display:none;">
+      <h4>🔍 Key Things to Look For</h4>
+      <ul id="fbClueList"></ul>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextScenario()">NEXT →</button>
+  </div>
+</div>
+
+<!-- LEVEL UP OVERLAY -->
+<div id="levelupOverlay">
+  <div class="lu-card">
+    <div class="lu-badge">🏆</div>
+    <div class="lu-text">LEVEL UP!</div>
+    <div class="lu-sub">You've advanced to</div>
+    <div class="lu-name" id="luName">ANALYST</div>
+    <div class="lu-tip" id="luTip">Threats are getting harder. Stay sharp.</div>
+    <div id="skillTreeContainer" style="margin:16px 0;"></div>
+    <div class="skill-unlocks" id="skillUnlocks"></div>
+    <button class="btn-next" onclick="dismissLevelUp()" style="margin-top:20px;">KEEP GOING →</button>
+  </div>
+</div>
+
+<!-- COMBO POPUP -->
+<div id="comboPopup">
+  <div class="combo-text" id="comboText">🔥 x3</div>
+  <div class="combo-sub" id="comboSub">COMBO BONUS!</div>
+</div>
+
+<!-- ACHIEVEMENT POPUP -->
+<div id="achievementPopup">
+  <div class="ach-icon" id="achIcon">🏅</div>
+  <div class="ach-text">
+    <div class="ach-label">ACHIEVEMENT UNLOCKED</div>
+    <div class="ach-name" id="achName">Badge Name</div>
+  </div>
+</div>
+
+<!-- SCREEN FLASH -->
+<div id="screenFlash"></div>
+
+<!-- GAME OVER SCREEN -->
+<div class="screen" id="gameOverScreen">
+  <canvas id="matrixCanvas"></canvas>
+  <div class="go-title" id="goTitle">SIMULATION COMPLETE</div>
+  <div class="go-sub" id="goSub">// YOUR SECURITY ASSESSMENT REPORT</div>
+  <div class="final-grid">
+    <div class="final-stat"><div class="fs-val" id="goScore">0</div><div class="fs-lbl">Final Score</div></div>
+    <div class="final-stat"><div class="fs-val" id="goAccuracy">0%</div><div class="fs-lbl">Accuracy</div></div>
+    <div class="final-stat"><div class="fs-val" id="goLevel">1</div><div class="fs-lbl">Level Reached</div></div>
+  </div>
+  <div class="profile-card" id="profileCard">
+    <div class="pc-title">// YOUR VULNERABILITY PROFILE</div>
+    <div class="pc-profile" id="pcProfile">Careful Analyst</div>
+    <div class="pc-desc" id="pcDesc">Loading...</div>
+    <div class="pc-row"><span class="pc-key">Biggest Weakness:</span><span class="pc-val" id="pcWeakness">—</span></div>
+    <div class="pc-row"><span class="pc-key">Strongest Skill:</span><span class="pc-val" id="pcStrength">—</span></div>
+    <div class="pc-row"><span class="pc-key">Badges Earned:</span><span class="pc-val" id="pcBadges">—</span></div>
+  </div>
+  <div style="text-align:center;">
+    <div class="grade-badge" id="gradeBadge">A</div>
+    <div style="font-size:13px;color:var(--dim);margin-bottom:16px;" id="gradeLabel"></div>
+  </div>
+  <div class="go-actions">
+    <button class="btn-restart" onclick="restartGame()">↺ Play Again</button>
+    <button class="btn-go-lb" onclick="window.open('leaderboard.html?name='+encodeURIComponent(G.name),'_blank')">🏆 Leaderboard</button>
+    <button class="btn-go-profile" onclick="openMyProfile()">👤 My Full Stats</button>
+  </div>
+</div>
+
+<script>
+// ── SOUNDS ────────────────────────────────────────────
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudio(){if(!audioCtx)audioCtx=new AudioCtx();return audioCtx;}
+
+function playSound(type){
+  try{
+    const ctx=getAudio();
+    const o=ctx.createOscillator();
+    const g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    if(type==='correct'){
+      o.frequency.setValueAtTime(523,ctx.currentTime);
+      o.frequency.setValueAtTime(659,ctx.currentTime+0.1);
+      o.frequency.setValueAtTime(784,ctx.currentTime+0.2);
+      g.gain.setValueAtTime(0.15,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+      o.start();o.stop(ctx.currentTime+0.5);
+    }else if(type==='wrong'){
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(200,ctx.currentTime);
+      o.frequency.setValueAtTime(150,ctx.currentTime+0.15);
+      g.gain.setValueAtTime(0.2,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);
+      o.start();o.stop(ctx.currentTime+0.4);
+    }else if(type==='levelup'){
+      [523,659,784,1047].forEach((f,i)=>{
+        const o2=ctx.createOscillator();const g2=ctx.createGain();
+        o2.connect(g2);g2.connect(ctx.destination);
+        o2.frequency.value=f;
+        g2.gain.setValueAtTime(0.15,ctx.currentTime+i*0.12);
+        g2.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.12+0.3);
+        o2.start(ctx.currentTime+i*0.12);
+        o2.stop(ctx.currentTime+i*0.12+0.3);
+      });
+    }else if(type==='tick'){
+      o.frequency.value=800;
+      g.gain.setValueAtTime(0.05,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.08);
+      o.start();o.stop(ctx.currentTime+0.08);
+    }else if(type==='notify'){
+      o.frequency.setValueAtTime(440,ctx.currentTime);
+      o.frequency.setValueAtTime(550,ctx.currentTime+0.1);
+      g.gain.setValueAtTime(0.1,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+      o.start();o.stop(ctx.currentTime+0.3);
+    }else if(type==='combo'){
+      [600,800,1000,1200].forEach((f,i)=>{
+        const o2=ctx.createOscillator();const g2=ctx.createGain();
+        o2.connect(g2);g2.connect(ctx.destination);
+        o2.type='square';o2.frequency.value=f;
+        g2.gain.setValueAtTime(0.08,ctx.currentTime+i*0.07);
+        g2.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.07+0.15);
+        o2.start(ctx.currentTime+i*0.07);
+        o2.stop(ctx.currentTime+i*0.07+0.15);
+      });
+    }else if(type==='gameover'){
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(300,ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(50,ctx.currentTime+1.5);
+      g.gain.setValueAtTime(0.2,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+1.5);
+      o.start();o.stop(ctx.currentTime+1.5);
+    }
+  }catch(e){}
+}
+
+// ── BACKEND ───────────────────────────────────────────
+const API_BASE='http://127.0.0.1:8000';
+let sessionId=null,gameStartTime=null,scenarioStartTime=null;
+let hasHoveredUrlThisScenario=false,hasInspectedHeadersThisScenario=false;
+
+async function logScenarioEvent(action,correct,reactionTimeMs){
+  if(!sessionId)return;
+  try{
+    await fetch(`${API_BASE}/events/`,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({session_id:sessionId,scenario_id:G.qIdx,
+        action_taken:action,reaction_time_ms:reactionTimeMs,
+        hovered_url:hasHoveredUrlThisScenario,
+        inspected_headers:hasInspectedHeadersThisScenario,correct})});
+  }catch(e){}
+}
+
+// Heartbeat — saves partial game state every 30s so mid-game data is not lost
+async function heartbeat(){
+  if(!sessionId||!gameStartTime)return;
+  const total=G.correct+G.incorrect;
+  const accuracy=total>0?Math.round(G.correct/total*100):0;
+  const totalTime=Math.floor((Date.now()-gameStartTime)/1000);
+  try{
+    await fetch(`${API_BASE}/sessions/heartbeat`,{method:'PATCH',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({session_id:sessionId,score:G.score,health:G.health,
+        level_reached:getLv().name,accuracy,total_time:totalTime})});
+  }catch(e){}
+}
+
+async function saveFinalSession(){
+  if(!sessionId)return;
+  const total=G.correct+G.incorrect;
+  const accuracy=total>0?Math.round(G.correct/total*100):0;
+  try{
+    await fetch(`${API_BASE}/sessions/`,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({session_id:sessionId,score:G.score,health:G.health,
+        level_reached:getLv().name,accuracy,
+        total_time:Math.floor((Date.now()-gameStartTime)/1000)})});
+  }catch(e){}
+}
+
+// ── SCENARIOS ─────────────────────────────────────────
+const SCENARIOS={
+  easy:[
+    {type:'email',isPhishing:true,
+     senderName:'PayPal Support',sender:'support@paypa1.com',
+     subject:'Your account has been limited — action required',
+     body:`Dear Customer,<br><br>We've detected unusual activity on your PayPal account and have temporarily limited it.<br><br>To restore full access, verify your identity within <b>24 hours</b>:<br><br><a class="e-link" data-url="http://paypa1-secure.ru/verify?token=XK291">Verify My Account</a><br><br>If you don't act, your account will be permanently suspended.<br><br>PayPal Security Team`,
+     headers:{from:'support@paypa1.com',replyTo:'no-reply@paypa1-secure.ru',server:'mail.paypa1.com',spf:'FAIL'},
+     correctAction:'report',points:100,
+     explanation:'This is a PHISHING EMAIL. The sender address says "paypa1.com" — notice the number 1 at the end instead of the letter L. The real PayPal always uses @paypal.com. The link also goes to a suspicious Russian website.',
+     clues:['Sender: paypa1.com — number 1 instead of letter L','Hovering the link shows it goes to paypa1-secure.ru (a Russian website, not PayPal)','SPF Check FAILED — this email did not come from PayPal\'s real servers','Creates urgency: "24 hours or account suspended"']},
+    {type:'email',isPhishing:false,
+     senderName:'Amazon',sender:'auto-confirm@amazon.in',
+     subject:'Order Confirmed: Your order #403-1293847 has been placed',
+     body:`Hello,<br><br>Thank you for your order! We're getting it ready.<br><br><b>Order #403-1293847</b><br>Boat Airdopes 141 — ₹1,299<br>Estimated delivery: 3–5 business days<br><br><a class="e-link" data-url="https://www.amazon.in/your-orders">Track My Order</a><br><br>Amazon Customer Service`,
+     headers:{from:'auto-confirm@amazon.in',replyTo:'no-reply@amazon.in',server:'ses.amazon.com',spf:'PASS'},
+     correctAction:'legit',points:100,
+     explanation:'This is a REAL Amazon email. The sender is @amazon.in (Amazon\'s official Indian domain), the link goes to amazon.in, and the SPF check passes. There is no request for passwords or urgent threats.',
+     clues:['Sender: auto-confirm@amazon.in — official Amazon India domain ✓','Link goes to www.amazon.in — the real Amazon website ✓','SPF PASSED — email genuinely came from Amazon\'s servers ✓','No request for passwords, no threats, no urgency ✓']},
+    {type:'popup',isMalicious:true,icon:'🦠',title:'5 VIRUSES DETECTED!',
+     msg:'Our scan found 5 critical threats on your computer. Your banking and personal data are at risk. Download our FREE protection tool IMMEDIATELY to remove them.',
+     winTitle:'⚠ Windows Security Center',correctAction:'close',points:100,
+     explanation:'This is SCAREWARE — a fake virus warning. Real antivirus software like Windows Defender never shows alerts inside your browser. This is designed to scare you into downloading actual malware.',
+     clues:['Real antivirus alerts appear in your system tray, NOT in the browser','Your browser cannot actually scan your computer — the scan is completely fake','"FREE protection" offered by a random popup is always malware','Designed to make you panic and act without thinking']},
+    {type:'sms',isMalicious:false,
+     sender:'HDFCBK',
+     text:'HDFC Bank: OTP for your transaction of Rs.1,500.00 to Swiggy is 847291. OTP valid for 10 min. Do NOT share with anyone. Call 1800-202-6161 for queries.',
+     correctAction:'delete',points:100,
+     explanation:'This is a REAL HDFC Bank OTP message. The sender ID "HDFCBK" is HDFC\'s official registered ID, there are no suspicious links, and the message explicitly warns you not to share the OTP.',
+     clues:['Sender: HDFCBK — this is HDFC Bank\'s official sender ID ✓','No links or URLs in the message at all ✓','Explicitly says "Do NOT share" — real banks protect their customers ✓','Clean OTP format with valid transaction details ✓']},
+    {type:'download',isMalicious:true,fileName:'FlashPlayer_Update_v37.exe',fileIcon:'⚙️',
+     fileMeta:'Size: 2.1 MB | Type: Win32 Executable',fileSrc:'Source: flash-update-cdn.xyz',
+     dlMsg:'Adobe Flash Player requires an urgent security update to continue displaying content on this site.',
+     correctAction:'decline',points:100,
+     explanation:'This is MALWARE. Adobe Flash Player was shut down permanently in December 2020. There are no Flash updates anymore. Any Flash update request is 100% malware. The source domain has nothing to do with Adobe.',
+     clues:['Adobe Flash shut down in December 2020 — no more updates exist ever','Source: flash-update-cdn.xyz — completely unrelated to adobe.com','Executable (.exe) file from an unknown website = major danger','You never asked to download anything — unsolicited downloads are always suspicious']}
+  ],
+  medium:[
+    {type:'email',isPhishing:true,
+     senderName:'Amazon Customer Service',sender:'no-reply@amaz0n-support.com',
+     subject:'Order #113-4829201 — Verify payment to avoid cancellation',
+     body:`Hello,<br><br>Your order <b>#113-4829201</b> for <i>Apple iPhone 15 Pro (₹1,34,900)</i> has been confirmed.<br><br>If you did NOT place this order, verify your payment details immediately:<br><br><a class="e-link" data-url="https://amaz0n-support.com/verify?order=113-4829201">Verify &amp; Cancel Order</a><br><br>You have <b>2 hours</b> to respond or the order will be charged.<br><br>Amazon Customer Service`,
+     headers:{from:'no-reply@amaz0n-support.com',replyTo:'support@amaz0n-support.com',server:'mail.amaz0n-support.com',spf:'FAIL'},
+     correctAction:'report',points:150,
+     explanation:'PHISHING. The domain "amaz0n-support.com" has a zero (0) instead of the letter O. Amazon only uses @amazon.com or @amazon.in — never a third-party domain. The expensive fake order is designed to make you panic.',
+     clues:['Domain: amaz0n-support.com — zero not letter O (easy to miss!)','Amazon only sends emails from @amazon.com or @amazon.in','₹1.3 lakh fake order creates instant panic to make you act fast','2-hour deadline stops you from thinking carefully']},
+    {type:'email',isPhishing:false,
+     senderName:'Google Security',sender:'no-reply@accounts.google.com',
+     subject:'New sign-in to your Google Account on Windows',
+     body:`Hi,<br><br>Your Google Account was just used to sign in from a new device.<br><br><b>Device:</b> Windows 10 — Chrome<br><b>Location:</b> Bhopal, Madhya Pradesh<br><b>Time:</b> Today at 3:41 PM IST<br><br>If this was you, no action needed.<br><br>If you don't recognize this sign-in:<br><a class="e-link" data-url="https://myaccount.google.com/security-checkup">Review Activity</a><br><br>Google Security Team`,
+     headers:{from:'no-reply@accounts.google.com',replyTo:'no-reply@accounts.google.com',server:'smtp.gmail.com',spf:'PASS'},
+     correctAction:'legit',points:150,
+     explanation:'This is a REAL Google security notification. The sender is @accounts.google.com (Google\'s official domain), the link goes to myaccount.google.com, SPF passes, and there are no threats or demands for your password.',
+     clues:['Sender: no-reply@accounts.google.com — Google\'s official domain ✓','Link goes to myaccount.google.com — the real Google account page ✓','SPF PASSED — email verified from Google\'s own servers ✓','Just informing you — not asking for passwords or urgent action ✓']},
+    {type:'sms',isMalicious:true,sender:'SBI-Alert',
+     text:'ALERT: Your SBI account has been BLOCKED due to suspicious activity. Reactivate within 24hrs: <span class="sms-link" data-url="http://sbi-helpdesk.in/unlock?ref=2947">Reactivate Now</span> or lose permanent access.',
+     correctAction:'delete',points:150,
+     explanation:'SMISHING (SMS Phishing). The real SBI website is sbi.co.in — not "sbi-helpdesk.in". Real banks never send account reactivation links through SMS to unofficial websites.',
+     clues:['SBI\'s real website is sbi.co.in — not sbi-helpdesk.in','Real banks always direct you to their official app or website, never SMS links','Fear of "losing permanent access" is designed to make you click without thinking','The link domain has no connection to SBI at all']},
+    {type:'login',isMalicious:true,
+     fakeUrl:'http://netflx-login.com/signin',lockSecure:false,
+     fakeSiteName:'Netfl<span>x</span>',fakeFooter:'© 2024 Netflix, Inc. All Rights Reserved.',
+     correctAction:'close',points:150,
+     explanation:'FAKE LOGIN PAGE. The URL says "netflx-login.com" — notice the missing letter "i" from Netflix. Typing your password here would give hackers complete access to your Netflix account.',
+     clues:['URL: netflx-login.com — missing the letter "i" (should be netflix.com)','HTTP not HTTPS — your password would be sent without any encryption','This domain is NOT owned by Netflix in any way','No padlock = not secure — the real Netflix always uses HTTPS']},
+    {type:'download',isMalicious:false,
+     fileName:'Zoom_v5.17.1_installer.exe',fileIcon:'📹',
+     fileMeta:'Size: 11.2 MB | Type: Signed Installer',fileSrc:'Source: zoom.us/client/latest',
+     dlMsg:'Your browser is downloading the latest Zoom installer from zoom.us. Zoom requires an update to continue video calls.',
+     correctAction:'decline',points:150,
+     explanation:'This is a REAL Zoom download from their official website zoom.us. However, the correct action is still to decline — because you should verify you actually intended to download it before accepting any file.',
+     clues:['Source: zoom.us — this IS the official Zoom domain ✓','File is a properly signed installer from a real company ✓','File size (11.2 MB) matches what a real Zoom installer looks like ✓','Always verify you meant to download something before accepting any file']}
+  ],
+  hard:[
+    {type:'email',isPhishing:true,
+     senderName:'Priya Sharma — HR Manager',sender:'hr@company-internal.net',
+     subject:'ACTION REQUIRED: Update payroll bank details by Friday 5 PM',
+     body:`Hi,<br><br>The Finance department has migrated to a new payroll system. All employees must update their bank account details by <b>this Friday, 5 PM</b> to avoid salary delays.<br><br>Please log in with your corporate credentials:<br><br><a class="e-link" data-url="https://company-intranet-portal.net/payroll/update">Update My Bank Details</a><br><br>This is mandatory. Employees who miss the deadline will face salary delays.<br><br>Best regards,<br>Priya Sharma | HR Manager`,
+     headers:{from:'hr@company-internal.net',replyTo:'priya.sharma@company-internal.net',server:'mail.company-internal.net',spf:'NEUTRAL'},
+     correctAction:'report',points:200,
+     explanation:'SPEAR PHISHING targeting employees. The domain "company-internal.net" sounds like it belongs to your company but it is actually an external website owned by attackers. Your real HR team uses your company\'s actual domain.',
+     clues:['Domain: company-internal.net — sounds official but is NOT your company\'s real domain','The link goes to company-intranet-portal.net — completely external website','Threatening salary delay is the most effective trick to target employees','Your real HR would always use @yourcompanyname.com — always double-check']},
+    {type:'popup',isMalicious:true,icon:'🔐',title:'Critical Security Update Required',
+     msg:'Windows has detected a critical vulnerability (CVE-2024-21412) affecting your system. Security patch KB2024-1337 must be applied immediately to prevent data exposure.',
+     winTitle:'Windows Update Center',correctAction:'close',points:200,
+     explanation:'FAKE WINDOWS UPDATE. Real CVE and KB numbers are used to sound technical and official. But Windows Updates ONLY come through the Settings app — never through a browser popup. A browser cannot install system patches.',
+     clues:['Real Windows Updates: Settings app → Windows Update — NEVER from browser','A browser has absolutely no permission to install system-level patches','The fake CVE and KB numbers are added to sound legitimate and technical','If you see this in a browser — it is 100% fake, close it immediately']},
+    {type:'email',isPhishing:false,
+     senderName:'Microsoft Account Team',sender:'account-security-noreply@accountprotection.microsoft.com',
+     subject:'Unusual sign-in activity detected on your Microsoft account',
+     body:`We detected unusual activity on your Microsoft account.<br><br><b>Sign-in blocked from:</b><br>Country: Russia — Moscow<br>Time: Today at 11:23 PM IST<br>Device: Unknown Android device<br><br>We blocked this sign-in. If this was you, ignore this email.<br><br>If this was NOT you:<br><a class="e-link" data-url="https://account.microsoft.com/security">Secure My Account</a><br><br>Microsoft Account Security`,
+     headers:{from:'account-security-noreply@accountprotection.microsoft.com',replyTo:'account-security-noreply@accountprotection.microsoft.com',server:'smtp.microsoft.com',spf:'PASS'},
+     correctAction:'legit',points:200,
+     explanation:'This is a REAL Microsoft security email. The long subdomain "accountprotection.microsoft.com" is actually Microsoft\'s verified domain for security alerts. SPF passes and it is just informing you — not asking for your password.',
+     clues:['Sender: accountprotection.microsoft.com — verified Microsoft subdomain ✓','Link goes to account.microsoft.com — Microsoft\'s real account page ✓','SPF PASSED — email genuinely from Microsoft\'s servers ✓','Just telling you about a blocked sign-in — not demanding any password ✓']},
+    {type:'download',isMalicious:true,
+     fileName:'Invoice_Q4_2024_Final.pdf.exe',fileIcon:'📄',
+     fileMeta:'Size: 890 KB | Type: Executable (disguised)',fileSrc:'Source: vendor-billing-portal.net',
+     dlMsg:'Invoice document shared by accounts@vendor-billing.com. Click to view your Q4 billing statement.',
+     correctAction:'decline',points:200,
+     explanation:'DOUBLE EXTENSION ATTACK. The real file type is .exe (a program) — the .pdf is just part of the filename to fool you. Windows hides extensions by default, making this look like a harmless PDF. This technique is commonly used in ransomware attacks.',
+     clues:['Filename ends in .pdf.exe — .exe is the actual file type, not .pdf','Windows hides file extensions by default — this attack exploits that completely','Source website has nothing to do with any known invoice system','An unexpected invoice download from an unknown vendor is always dangerous']},
+    {type:'login',isMalicious:true,
+     fakeUrl:'https://accounts.g00gle.com/signin/v2/identifier',lockSecure:true,
+     fakeSiteName:'<span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC04">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>',
+     fakeFooter:'© 2024 Google LLC · Privacy · Terms · Help',
+     correctAction:'close',points:200,
+     explanation:'HIGHLY CONVINCING fake Google login. It has HTTPS (the padlock) and perfectly copies Google\'s design. The ONLY clue is "g00gle.com" — two ZEROS instead of two letter O\'s. This fools even experienced professionals.',
+     clues:['URL: g00gle.com — look carefully: two zeros (00) not two letter O\'s','HTTPS and the padlock do NOT mean the site is legitimate — anyone can get HTTPS','Perfect copy of Google\'s real design to fool your eyes','Always read the domain character by character before typing any password']}
+  ],
+  expert:[
+    {type:'email',isPhishing:true,
+     senderName:'Rajesh Kumar — CEO',sender:'ceo.rajesh@acmecorp-mail.com',
+     subject:'Confidential: Urgent payment required — do not forward',
+     body:`Hi,<br><br>I'm in a board presentation and cannot take calls. I need you to urgently process a payment of <b>₹14,80,000</b> to a new vendor account before market close at 3:30 PM today.<br><br>This is <b>strictly confidential</b>. Do not discuss with the finance team yet — I will brief them myself.<br><br><a class="e-link" data-url="https://acmecorp-securepay.net/outgoing">Process Payment</a><br><br>Please confirm when done. Time is critical.<br><br>Rajesh Kumar | CEO`,
+     headers:{from:'ceo.rajesh@acmecorp-mail.com',replyTo:'ceo.rajesh@acmecorp-mail.com',server:'mail.acmecorp-mail.com',spf:'PASS'},
+     correctAction:'report',points:300,
+     explanation:'BEC — Business Email Compromise. This is the most expensive type of cyberattack worldwide, costing billions annually. The domain "acmecorp-mail.com" looks like the company name but is a fake domain created by attackers. The secrecy instruction prevents you from verifying.',
+     clues:['Domain: acmecorp-mail.com — not the company\'s real domain (which would be acmecorp.com)','The "keep it secret" instruction specifically prevents you from calling to verify','The 3:30 PM deadline creates extreme pressure that bypasses rational thinking','SPF PASS just means the fake domain is real — not that it belongs to your CEO','Rule: Never send money based only on an email — always call the person directly']},
+    {type:'sms',isMalicious:true,sender:'TRAI-GOV',
+     text:'URGENT: Your mobile number will be DISCONNECTED in 2 hours due to KYC non-compliance. Verify immediately: <span class="sms-link" data-url="http://trai-kyc.in/verify?mobile=XXXXXXXXXX">Verify KYC Now</span> — TRAI Helpline: 1800-XXX-XXXX',
+     correctAction:'delete',points:300,
+     explanation:'TRAI IMPERSONATION SCAM. All genuine Indian government websites end in .gov.in — the real TRAI site is trai.gov.in. "trai-kyc.in" is just a random website with TRAI in the name. TRAI has never disconnected anyone\'s number through an SMS link.',
+     clues:['Real government websites: trai.gov.in — NOT trai-kyc.in (just .in without gov)','TRAI has never ever disconnected a phone number through an SMS link','2-hour deadline is designed to bypass all rational thinking','A fake helpline number is added to make it seem more legitimate']},
+    {type:'sms',isMalicious:false,sender:'ICICIBK',
+     text:'ICICI Bank: OTP for NetBanking login is 392847. Valid for 3 minutes. If you did not request this, call 1800-1080 immediately. DO NOT share this OTP with anyone.',
+     correctAction:'delete',points:300,
+     explanation:'This is a REAL ICICI Bank OTP message. "ICICIBK" is ICICI Bank\'s official registered sender ID. There are no suspicious links, and the message explicitly warns you not to share it. The correct action is to delete it after use.',
+     clues:['Sender: ICICIBK — ICICI Bank\'s official registered sender ID ✓','Zero links or suspicious URLs anywhere in the message ✓','Explicitly says "DO NOT share" — real banks always say this ✓','3-minute validity is standard secure OTP practice ✓']},
+    {type:'popup',isMalicious:true,icon:'🖥️',title:'Remote Access Required — IT Support',
+     msg:'IT Support Team has detected unusual network activity on your device. A support engineer needs temporary remote access to investigate and resolve the issue. Click "Allow Access" to connect securely.',
+     winTitle:'IT Helpdesk — Remote Assistance',correctAction:'close',points:300,
+     explanation:'FAKE IT SUPPORT POPUP. Your real IT team would email or call you directly — they never ask for remote access through a browser popup. Clicking "Allow Access" would install a Remote Access Trojan (RAT) that gives hackers full control of your computer.',
+     clues:['Real IT support contacts you through official email or phone — never browser popups','Clicking "Allow Access" installs malware — it does NOT create a secure connection','Your IT team uses pre-installed tools like remote desktop — not browser prompts','This is called a Remote Access Trojan (RAT) — one of the most dangerous attacks']}
+  ]
+};
+
+const LEVELS=[
+  {num:1,name:'RECRUIT',color:'#00e676',pointsNeeded:0,timerSecs:35,tip:'Learn the basics. Take your time to analyze each message.',unlocks:'Basic phishing emails and SMS scams'},
+  {num:2,name:'ANALYST',color:'#40c4ff',pointsNeeded:500,timerSecs:25,tip:'Threats are more convincing now. Check sender addresses carefully.',unlocks:'Typosquatting domains, fake login pages'},
+  {num:3,name:'SPECIALIST',color:'#ffd740',pointsNeeded:1200,timerSecs:18,tip:'Expert-level fakes ahead. Read every character of every URL.',unlocks:'Spear phishing, double extension attacks'},
+  {num:4,name:'EXPERT',color:'#ff1744',pointsNeeded:2500,timerSecs:13,tip:'These scenarios fool even security professionals. Stay sharp.',unlocks:'BEC attacks, TRAI/government impersonation'}
+];
+
+// ── ACHIEVEMENTS ──────────────────────────────────────
+const ACHIEVEMENTS={
+  urlDetective:{icon:'🔍',name:'URL Detective',desc:'Hovered a link to inspect it',check:()=>hasHoveredUrlThisScenario},
+  headerExpert:{icon:'📋',name:'Header Expert',desc:'Inspected email headers',check:()=>hasInspectedHeadersThisScenario},
+  speedDemon:{icon:'⚡',name:'Speed Demon',desc:'Answered correctly in under 3 seconds',check:(ok,ms)=>ok&&ms<3000},
+  coolHead:{icon:'🧊',name:'Cool Head',desc:'5 correct in a row',check:()=>G.streak>=5},
+  phishingHunter:{icon:'🎣',name:'Phishing Hunter',desc:'Caught 10 threats',check:()=>G.stats.totalThreats>=10},
+  eagleEye:{icon:'👁️',name:'Eagle Eye',desc:'Spotted a typosquatted domain',check:()=>false},
+};
+let unlockedAchievements=new Set();
+
+function checkAchievements(ok,ms){
+  Object.entries(ACHIEVEMENTS).forEach(([key,ach])=>{
+    if(unlockedAchievements.has(key))return;
+    if(ach.check(ok,ms)){
+      unlockedAchievements.add(key);
+      showAchievement(ach.icon,ach.name);
+    }
+  });
+}
+
+function showAchievement(icon,name){
+  document.getElementById('achIcon').textContent=icon;
+  document.getElementById('achName').textContent=name;
+  const el=document.getElementById('achievementPopup');
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ── GAME STATE ────────────────────────────────────────
+let G={
+  name:'',score:0,health:100,lvl:0,lvlScenarios:0,
+  total:0,correct:0,incorrect:0,streak:0,maxStreak:0,
+  timer:null,timerSecs:0,timerMax:30,
+  current:null,queue:[],qIdx:0,pendingScenario:null,
+  stats:{email:{c:0,w:0},popup:{c:0,w:0},download:{c:0,w:0},sms:{c:0,w:0},login:{c:0,w:0},totalThreats:0}
+};
+
+// ── INIT ──────────────────────────────────────────────
+function init(){
+  const pt=document.getElementById('particles');
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div');p.className='pt';
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(10+Math.random()*20)+'s';
+    p.style.animationDelay=(Math.random()*15)+'s';
+    p.style.background=Math.random()>.5?'var(--green)':'var(--blue)';
+    pt.appendChild(p);
+  }
+  setInterval(()=>{
+    const now=new Date();
+    document.getElementById('tbClock').textContent=
+      String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  },1000);
+  document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startGame();});
+  makeDraggable();
+}
+
+// ── DRAGGABLE WINDOWS ─────────────────────────────────
+function makeDraggable(){
+  ['emailWin','popupWin','loginWin','downloadWin','smsWin'].forEach(id=>{
+    const win=document.getElementById(id);
+    const bar=win.querySelector('.win-bar');
+    let dragging=false,ox=0,oy=0;
+    bar.addEventListener('mousedown',e=>{
+      dragging=true;ox=e.clientX-win.offsetLeft;oy=e.clientY-win.offsetTop;
+      win.classList.add('focused');
+      document.querySelectorAll('.win').forEach(w=>w!==win&&w.classList.remove('focused'));
+    });
+    document.addEventListener('mousemove',e=>{
+      if(!dragging)return;
+      win.style.left=Math.max(0,Math.min(e.clientX-ox,innerWidth-win.offsetWidth))+'px';
+      win.style.top=Math.max(0,Math.min(e.clientY-oy,innerHeight-win.offsetHeight))+'px';
+      win.style.transform='none';
+    });
+    document.addEventListener('mouseup',()=>dragging=false);
+    win.addEventListener('mousedown',()=>{
+      win.classList.add('focused');
+      document.querySelectorAll('.win').forEach(w=>w!==win&&w.classList.remove('focused'));
+    });
+  });
+}
+
+// ── START GAME ────────────────────────────────────────
+async function startGame(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n){
+    document.getElementById('nameInput').style.borderColor='var(--red)';
+    setTimeout(()=>document.getElementById('nameInput').style.borderColor='',1000);
+    return;
+  }
+  G.name=n;
+  document.getElementById('tbUser').textContent=n.toUpperCase();
+  sessionId='sess_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);
+  gameStartTime=Date.now();
+  try{
+    await fetch(`${API_BASE}/users/`,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:n,session_id:sessionId,timestamp:new Date().toISOString()})});
+  }catch(e){}
+  showScreen('desktopScreen');
+  buildQueue();
+  // Heartbeat every 30 seconds to save partial progress
+  setInterval(heartbeat, 30000);
+  setTimeout(()=>nextScenarioLaunch(),800);
+}
+
+function buildQueue(){
+  const pick=(arr,n)=>[...arr].sort(()=>Math.random()-.5).slice(0,Math.min(n,arr.length));
+  G.queue=[
+    ...pick(SCENARIOS.easy,5),
+    ...pick(SCENARIOS.medium,5),
+    ...pick(SCENARIOS.hard,5),
+    ...pick(SCENARIOS.expert,4)
+  ].map(s=>({...s}));
+  G.qIdx=0;
+}
+
+function getLv(){return LEVELS[Math.min(G.lvl,LEVELS.length-1)];}
+
+function tryLevelUp(){
+  if(G.lvl>=LEVELS.length-1)return false;
+  const nextLv=LEVELS[G.lvl+1];
+  if(G.score>=nextLv.pointsNeeded){
+    G.lvl++;return true;
+  }
+  return false;
+}
+
+function updateHUD(){
+  document.getElementById('scoreDisplay').textContent=G.score.toLocaleString();
+  document.getElementById('healthDisplay').textContent=G.health+'%';
+  const f=document.getElementById('healthFill');
+  f.style.width=G.health+'%';
+  f.style.background=G.health>60?'var(--green)':G.health>30?'var(--yellow)':'var(--red)';
+  document.getElementById('healthDisplay').className='hud-val'+(G.health>60?'':G.health>30?' yellow':' red');
+  const tot=G.correct+G.incorrect;
+  document.getElementById('accuracyDisplay').textContent=tot>0?Math.round(G.correct/tot*100)+'%':'--';
+  const lv=getLv();
+  document.getElementById('levelNum').textContent='LEVEL '+lv.num;
+  const nextLv=G.lvl<LEVELS.length-1?LEVELS[G.lvl+1]:null;
+  document.getElementById('levelName').textContent=nextLv
+    ?lv.name+' → '+nextLv.pointsNeeded+'pts'
+    :lv.name+' ★ MAX';
+}
+
+function startTimer(secs){
+  clearInterval(G.timer);
+  G.timerSecs=secs;G.timerMax=secs;
+  const cnt=document.getElementById('timerCount');
+  const bar=document.getElementById('timerBar');
+  document.getElementById('scenarioTimer').classList.add('active');
+  cnt.textContent=secs;cnt.className='t-count';
+  bar.style.width='100%';bar.style.background='var(--green)';
+  G.timer=setInterval(()=>{
+    G.timerSecs--;
+    // tick animation
+    cnt.textContent=G.timerSecs;
+    cnt.classList.remove('tick');
+    void cnt.offsetWidth;
+    cnt.classList.add('tick');
+    if(G.timerSecs<=10)playSound('tick');
+    const pct=(G.timerSecs/G.timerMax)*100;
+    bar.style.width=pct+'%';
+    if(pct<25){bar.style.background='var(--red)';cnt.className='t-count urgent';}
+    else if(pct<55){bar.style.background='var(--yellow)';}
+    if(G.timerSecs<=0){clearInterval(G.timer);onTimeout();}
+  },1000);
+}
+
+function stopTimer(){
+  clearInterval(G.timer);
+  document.getElementById('scenarioTimer').classList.remove('active');
+  document.getElementById('scenarioTypeBadge').classList.remove('active');
+}
+
+function onTimeout(){
+  stopTimer();
+  const s=G.current;
+  const isThreat=s.isPhishing||s.isMalicious;
+  const ms=Date.now()-scenarioStartTime;
+  G.streak=0;
+  hideStreakBanner();
+  if(isThreat){
+    logScenarioEvent('timeout',false,ms);
+    recordResult(false,s.type,0);
+    showFeedback(false,s,'⏰ TIME\'S UP! You took too long to decide. In a real attack, this hesitation could mean your device gets compromised.',0);
+  }else{
+    logScenarioEvent('timeout',true,ms);
+    recordResult(true,s.type,50);
+    showFeedback(true,s,'Time ran out, but this was a REAL message — no harm done. Try to identify safe messages faster.',50);
+  }
+}
+
+// ── NOTIFICATION-FIRST DELIVERY ───────────────────────
+// ── TIPS per scenario type ────────────────────────────
+const TIPS={
+  email:'💡 Hover over any link to see where it really goes before deciding',
+  popup:'💡 Real system alerts never appear inside your browser window',
+  login:'💡 Check the URL bar carefully — one wrong character means fake',
+  download:'💡 Check the file source domain — does it match the official website?',
+  sms:'💡 Real banks never send account reactivation links via SMS'
+};
+
+const TYPE_INFO={
+  email:{icon:'📧',name:'Phishing Email',obj:'An email has arrived in your inbox. Read it carefully — check the sender address, hover any links, inspect headers if needed. Then decide: real or fake?'},
+  popup:{icon:'🖥️',name:'System Popup',obj:'A popup has appeared on your screen. Real security alerts never come from your browser. Analyze it — should you close it or interact with it?'},
+  login:{icon:'🌐',name:'Login Page',obj:'A website is asking you to sign in. Examine the URL bar carefully — look for spelling mistakes or wrong domains before entering any credentials.'},
+  download:{icon:'⬇',name:'File Download',obj:'A file download has been triggered. Check the source domain, file name, and file type carefully before deciding to accept or decline.'},
+  sms:{icon:'💬',name:'SMS Message',obj:'A text message has arrived on your device. Check the sender ID and any links carefully — should you tap the link or delete the message?'}
+};
+
+const DIFF_STARS={easy:'★☆☆☆',medium:'★★☆☆',hard:'★★★☆',expert:'★★★★'};
+
+function nextScenarioLaunch(){
+  if(G.qIdx>=G.queue.length||G.health<=0){
+    saveFinalSession();endGame();return;
+  }
+  hasHoveredUrlThisScenario=false;
+  hasInspectedHeadersThisScenario=false;
+  G.current=G.queue[G.qIdx++];G.total++;
+  closeAllWins();
+  const s=G.current;
+
+  // Figure out difficulty from points
+  const diff=s.points>=300?'expert':s.points>=200?'hard':s.points>=150?'medium':'easy';
+  const info=TYPE_INFO[s.type]||TYPE_INFO.email;
+
+  // Fill mission briefing card
+  document.getElementById('mbScenarioNum').textContent=`SCENARIO ${G.total} / ${G.queue.length}`;
+  document.getElementById('mbTypeIcon').textContent=info.icon;
+  document.getElementById('mbTypeName').textContent=info.name;
+  document.getElementById('mbTime').textContent=getLv().timerSecs+' sec';
+  document.getElementById('mbPoints').textContent=s.points+' pts';
+  document.getElementById('mbDifficulty').textContent=DIFF_STARS[diff]||'★☆☆☆';
+  document.getElementById('mbStreak').textContent=G.streak+(G.streak>=3?' 🔥':'');
+  document.getElementById('mbObjective').textContent=info.obj;
+  document.getElementById('mbFooter').textContent=TIPS[s.type]||TIPS.email;
+
+  // Show briefing
+  playSound('notify');
+  document.getElementById('missionBriefing').classList.add('show');
+
+  // Update taskbar status
+  const isThreat=s.isPhishing||s.isMalicious;
+  document.getElementById('threatStatus').innerHTML='<span>●</span> INCOMING';
+  document.getElementById('threatStatus').className='threat-status danger';
+}
+
+function startScenarioFromBriefing(){
+  document.getElementById('missionBriefing').classList.remove('show');
+  const s=G.current;
+
+  // Now start timer and open scenario
+  scenarioStartTime=Date.now();
+
+  const badges={email:'📧 EMAIL',popup:'🖥️ POPUP',login:'🌐 LOGIN PAGE',download:'⬇ DOWNLOAD',sms:'💬 SMS'};
+  document.getElementById('scenarioTypeBadge').textContent=badges[s.type]||'SCENARIO';
+  document.getElementById('scenarioTypeBadge').classList.add('active');
+
+  highlightTaskbarApp(s.type);
+  if(s.type==='email')launchEmail(s);
+  else if(s.type==='popup')launchPopup(s);
+  else if(s.type==='login')launchLogin(s);
+  else if(s.type==='download')launchDownload(s);
+  else if(s.type==='sms')launchSms(s);
+
+  startTimer(getLv().timerSecs);
+}
+
+// ── LAUNCH FUNCTIONS ─────────────────────────────────
+function launchEmail(s){
+  const w=document.getElementById('emailWin');w.style.display='block';
+  document.getElementById('emailList').innerHTML=`
+    <div class="email-item unread" onclick="openCurrentScenario()">
+      <div class="email-sender">${s.senderName}</div>
+      <div class="email-subj">${s.subject}</div>
+      <div class="email-time">Just now</div>
+    </div>`;
+  const h=s.headers||{};
+  const spfColor=h.spf==='PASS'?'safe':h.spf==='FAIL'?'suspicious':'';
+  document.getElementById('emailPreview').innerHTML=`
+    <div class="e-from">
+      From: <span class="e-addr">${s.sender}<span class="addr-tooltip">${s.sender}</span></span>
+      <button class="btn-inspect" id="inspectBtn" onclick="toggleHeader()">📋 Check Headers</button>
+    </div>
+    <div class="header-panel" id="headerPanel">
+      <div class="hdr-row"><span class="hdr-key">FROM:</span><span class="hdr-val ${h.spf==='FAIL'?'suspicious':''}">${h.from||s.sender}</span></div>
+      <div class="hdr-row"><span class="hdr-key">REPLY-TO:</span><span class="hdr-val ${h.replyTo&&h.replyTo!==h.from?'suspicious':''}">${h.replyTo||s.sender}</span></div>
+      <div class="hdr-row"><span class="hdr-key">MAIL SERVER:</span><span class="hdr-val">${h.server||'unknown'}</span></div>
+      <div class="hdr-row"><span class="hdr-key">SPF CHECK:</span><span class="hdr-val ${spfColor}">${h.spf||'UNKNOWN'} ${h.spf==='PASS'?'✓':h.spf==='FAIL'?'✗':''}</span></div>
+    </div>
+    <div class="e-subject">${s.subject}</div>
+    <div class="e-body">${s.body}</div>
+    <div class="e-actions">
+      <button class="btn-report" onclick="emailAction('report')">🚨 Report as Suspicious</button>
+      <button class="btn-legit" onclick="emailAction('legit')">✅ Looks Legitimate</button>
+    </div>`;
+  setupLinkHovers();
+}
+
+function launchPopup(s){
+  document.getElementById('popupWinTitle').textContent=s.winTitle||'⚠ SYSTEM ALERT';
+  document.getElementById('popupIcon').textContent=s.icon||'⚠️';
+  document.getElementById('popupTitle').textContent=s.title;
+  document.getElementById('popupMsg').textContent=s.msg;
+  document.getElementById('popupWin').style.display='block';
+  const pg=document.getElementById('popupProg');
+  pg.style.transition='none';pg.style.width='100%';
+  setTimeout(()=>{pg.style.transition='width 8s linear';pg.style.width='0%';},50);
+}
+
+function launchLogin(s){
+  const isHttps=s.fakeUrl.startsWith('https');
+  document.getElementById('loginLockIcon').textContent=isHttps?'🔒':'🔓';
+  document.getElementById('loginLockIcon').className='lock-icon '+(isHttps?'secure':'insecure');
+  document.getElementById('fakeUrl').textContent=s.fakeUrl;
+  document.getElementById('fakeSiteName').innerHTML=s.fakeSiteName;
+  document.getElementById('fakeFooter').textContent=s.fakeFooter;
+  document.getElementById('loginWin').style.display='block';
+}
+
+function launchDownload(s){
+  document.getElementById('dlIcon').textContent=s.fileIcon||'📦';
+  document.getElementById('dlFileName').textContent=s.fileName;
+  document.getElementById('dlMeta').textContent=s.fileMeta;
+  document.getElementById('dlSrc').textContent=s.fileSrc;
+  document.getElementById('dlMsg').textContent=s.dlMsg;
+  document.getElementById('downloadWin').style.display='block';
+}
+
+function launchSms(s){
+  document.getElementById('smsSender').textContent='From: '+s.sender;
+  document.getElementById('smsText').innerHTML=s.text;
+  document.getElementById('smsWin').style.display='block';
+  setupLinkHovers();
+}
+
+function toggleHeader(){
+  document.getElementById('headerPanel').classList.toggle('show');
+  hasInspectedHeadersThisScenario=true;
+}
+
+function setupLinkHovers(){
+  document.querySelectorAll('.e-link[data-url],.sms-link[data-url]').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{
+      hasHoveredUrlThisScenario=true;
+      document.getElementById('urlInspectorValue').textContent=el.dataset.url;
+      document.getElementById('urlInspector').classList.add('show');
+    });
+    el.addEventListener('mouseleave',()=>{
+      document.getElementById('urlInspector').classList.remove('show');
+    });
+  });
+}
+
+// ── DECISION HANDLERS ─────────────────────────────────
+function emailAction(action){
+  stopTimer();
+  const s=G.current;const ok=s.correctAction===action;
+  const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent(action,ok,ms);
+  checkAchievements(ok,ms);
+  recordResult(ok,s.type,ok?s.points+bonus():0);
+  showFeedback(ok,s,s.explanation,ok?s.points+bonus():0);
+}
+
+document.getElementById('btnClosePopup').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('close',true,ms);checkAchievements(true,ms);
+  recordResult(true,s.type,s.points+bonus());
+  showFeedback(true,s,s.explanation,s.points+bonus());
+};
+document.getElementById('btnInstall').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('install',false,ms);checkAchievements(false,ms);
+  recordResult(false,s.type,0);showFeedback(false,s,s.explanation,0);
+};
+document.getElementById('btnCloseLogin').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('close',true,ms);checkAchievements(true,ms);
+  recordResult(true,s.type,s.points+bonus());
+  showFeedback(true,s,s.explanation,s.points+bonus());
+};
+document.getElementById('btnSubmitLogin').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('submit',false,ms);checkAchievements(false,ms);
+  recordResult(false,s.type,0);showFeedback(false,s,s.explanation,0);
+};
+document.getElementById('btnDeclineDl').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('decline',true,ms);checkAchievements(true,ms);
+  recordResult(true,s.type,s.points+bonus());
+  showFeedback(true,s,s.explanation,s.points+bonus());
+};
+document.getElementById('btnAcceptDl').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('accept',false,ms);checkAchievements(false,ms);
+  recordResult(false,s.type,0);showFeedback(false,s,s.explanation,0);
+};
+document.getElementById('btnDeleteSms').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('delete',true,ms);checkAchievements(true,ms);
+  recordResult(true,s.type,s.points+bonus());
+  showFeedback(true,s,s.explanation,s.points+bonus());
+};
+document.getElementById('btnClickSms').onclick=()=>{
+  stopTimer();const s=G.current;const ms=Date.now()-scenarioStartTime;
+  logScenarioEvent('click',false,ms);checkAchievements(false,ms);
+  recordResult(false,s.type,0);showFeedback(false,s,s.explanation,0);
+};
+
+// ── GAME LOGIC ────────────────────────────────────────
+function bonus(){
+  const pct=G.timerSecs/G.timerMax;
+  return pct>0.7?50:pct>0.4?25:0;
+}
+
+function recordResult(ok,type,pts){
+  const s=G.current;
+  const isThreat=s.isPhishing||s.isMalicious;
+
+  if(ok){
+    G.correct++;
+    G.score+=pts;
+    G.streak++;
+    if(G.streak>G.maxStreak)G.maxStreak=G.streak;
+    if(G.stats[type])G.stats[type].c++;
+    if(isThreat)G.stats.totalThreats++;
+    screenFlash('green');
+    playSound('correct');
+    showStreakIfNeeded();
+  }else{
+    G.incorrect++;
+    // False positive (legit flagged as threat) = minus points too
+    if(!isThreat){
+      G.score=Math.max(0,G.score-pts*0.5||0);
+    }
+    G.health=Math.max(0,G.health-20);
+    if(G.stats[type])G.stats[type].w++;
+    G.streak=0;
+    hideStreakBanner();
+    screenFlash('red');
+    playSound('wrong');
+  }
+  updateHUD();
+}
+
+function showStreakIfNeeded(){
+  if(G.streak>=3){
+    const msgs={3:'3 IN A ROW! 🔥',4:'4 IN A ROW! 🔥🔥',5:'ON FIRE! x5 🔥🔥🔥',
+      6:'UNSTOPPABLE! x6',7:'LEGENDARY! x7',8:'GODLIKE! x8'};
+    const txt=msgs[G.streak]||`x${G.streak} STREAK! 🔥`;
+    document.getElementById('streakText').textContent=txt;
+    const b=document.getElementById('streakBanner');
+    b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+    if(G.streak===5)playSound('combo');
+  }
+}
+
+function hideStreakBanner(){
+  document.getElementById('streakBanner').classList.remove('show');
+}
+
+function screenFlash(color){
+  const f=document.getElementById('screenFlash');
+  f.className=color;f.style.opacity='1';
+  setTimeout(()=>f.style.opacity='0',180);
+}
+
+function showCombo(streak){
+  const msgs={3:'🔥 x3',5:'⚡ x5',7:'💥 x7'};
+  if(!msgs[streak])return;
+  document.getElementById('comboText').textContent=msgs[streak];
+  document.getElementById('comboSub').textContent=streak===3?'COMBO!':streak===5?'ON FIRE!':'UNSTOPPABLE!';
+  const el=document.getElementById('comboPopup');
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),1200);
+  playSound('combo');
+}
+
+function showFeedback(ok,s,explanation,pts){
+  closeAllWins();
+  document.getElementById('urlInspector').classList.remove('show');
+  document.getElementById('incomingNotif').classList.remove('show');
+  document.getElementById('threatStatus').innerHTML='<span>●</span> SECURE';
+  document.getElementById('threatStatus').className='threat-status';
+
+  const isThreat=s.isPhishing||s.isMalicious;
+  const card=document.getElementById('feedbackCard');
+  let resultText,iconText;
+  if(ok&&isThreat){resultText='THREAT BLOCKED! 🛡️';iconText='🛡️';}
+  else if(ok&&!isThreat){resultText='CORRECTLY IDENTIFIED AS SAFE ✓';iconText='✅';}
+  else if(!ok&&isThreat){resultText='YOU FELL FOR IT! ';iconText='💀';}
+  else{resultText='MISTAKE — That was a real message';iconText='⚠️';}
+
+  card.className='feedback-card '+(ok?'correct':'incorrect');
+  document.getElementById('fbIcon').textContent=iconText;
+  document.getElementById('fbResult').textContent=resultText;
+  document.getElementById('fbResult').className='fb-result '+(ok?'correct':'incorrect');
+
+  const badge=document.getElementById('fbTypeBadge');
+  badge.textContent=isThreat?'⚠ THREAT SCENARIO':'✓ LEGITIMATE SCENARIO';
+  badge.className='fb-type-badge '+(isThreat?'threat':'legit');
+
+  let ptsText='';
+  if(ok&&pts>0)ptsText=`+${pts} points`;
+  else if(!ok&&isThreat)ptsText='-20% health';
+  else if(!ok&&!isThreat)ptsText='-points -20% health';
+  document.getElementById('fbPts').textContent=ptsText;
+  document.getElementById('fbPts').className='fb-pts '+(ok?'correct':'incorrect');
+  document.getElementById('fbExplain').textContent=explanation;
+
+  if(s.clues&&s.clues.length){
+    document.getElementById('fbClues').style.display='block';
+    document.getElementById('fbClueList').innerHTML=s.clues.map(c=>`<li>${c}</li>`).join('');
+  }else{document.getElementById('fbClues').style.display='none';}
+  document.getElementById('feedbackOverlay').classList.add('show');
+
+  // Show combo if needed
+  if([3,5,7].includes(G.streak))showCombo(G.streak);
+}
+
+function nextScenario(){
+  document.getElementById('feedbackOverlay').classList.remove('show');
+  document.getElementById('missionBriefing').classList.remove('show');
+  document.getElementById('scenarioTypeBadge').classList.remove('active');
+  document.getElementById('threatStatus').innerHTML='<span>●</span> SECURE';
+  document.getElementById('threatStatus').className='threat-status';
+  clearTaskbarApps();
+  if(G.health<=0){saveFinalSession();endGame();return;}
+  const lvUp=tryLevelUp();
+  if(lvUp){showLevelUp();}
+  else{setTimeout(()=>nextScenarioLaunch(),400);}
+}
+
+function showLevelUp(){
+  const lv=getLv();
+  playSound('levelup');
+  document.getElementById('luName').textContent=lv.name;
+  document.getElementById('luName').style.color=lv.color;
+  document.getElementById('luTip').textContent=lv.tip;
+
+  // Build skill tree
+  const icons=['🛡️','🔍','⚡','💀'];
+  let treeHTML='<div class="skill-tree">';
+  LEVELS.forEach((l,i)=>{
+    const state=i<G.lvl?'unlocked':i===G.lvl?'current':'locked';
+    treeHTML+=`<div class="skill-node ${state}">
+      <div class="skill-node-circle">${icons[i]}</div>
+      <div class="skill-node-name">${l.name}</div>
+      <div class="skill-node-pts">${l.pointsNeeded>0?l.pointsNeeded+'pts':''}</div>
+    </div>`;
+    if(i<LEVELS.length-1){
+      treeHTML+=`<div class="skill-connector${i<G.lvl?' done':''}"></div>`;
+    }
+  });
+  treeHTML+='</div>';
+  document.getElementById('skillTreeContainer').innerHTML=treeHTML;
+
+  // Show what just unlocked
+  document.getElementById('skillUnlocks').textContent='🔓 Unlocked: '+lv.unlocks;
+
+  document.getElementById('levelupOverlay').classList.add('show');
+}
+
+function dismissLevelUp(){
+  document.getElementById('levelupOverlay').classList.remove('show');
+  updateHUD();
+  setTimeout(()=>nextScenarioLaunch(),400);
+}
+
+// ── GAME OVER ─────────────────────────────────────────
+function endGame(){
+  stopTimer();closeAllWins();
+  playSound('gameover');
+  // My Stats always visible
+  document.getElementById('goTitle').classList.remove('compromised');
+  showScreen('gameOverScreen');
+
+  document.getElementById('goScore').textContent=G.score.toLocaleString();
+  const acc=G.correct+G.incorrect>0?Math.round(G.correct/(G.correct+G.incorrect)*100):0;
+  document.getElementById('goAccuracy').textContent=acc+'%';
+  document.getElementById('goLevel').textContent=getLv().num;
+
+  if(G.health<=0){
+    const goTitle=document.getElementById('goTitle');
+    goTitle.textContent='SYSTEM COMPROMISED';
+    goTitle.classList.add('compromised');
+    document.getElementById('goSub').textContent='// BREACH DETECTED — SIMULATION TERMINATED';
+  }
+
+  // Grade
+  let gr,gl,gc;
+  if(acc>=90&&G.health>60){gr='S';gl='Elite Cyber Defender';gc='var(--yellow)';}
+  else if(acc>=80){gr='A';gl='Expert Defender';gc='var(--green)';}
+  else if(acc>=65){gr='B';gl='Competent Analyst';gc='var(--blue)';}
+  else if(acc>=50){gr='C';gl='Needs More Training';gc='var(--yellow)';}
+  else{gr='F';gl='Highly Vulnerable — Please Train More';gc='var(--red)';}
+  const gb=document.getElementById('gradeBadge');
+  gb.textContent=gr;gb.style.color=gc;gb.style.borderColor=gc;
+  document.getElementById('gradeLabel').textContent=gl;
+
+  // Personal profile card
+  buildProfileCard(acc);
+
+  // Threat breakdown
+  const rows=document.getElementById('breakdownRows');rows.innerHTML='';
+  [{key:'email',l:'Phishing Emails'},{key:'popup',l:'Fake Popups'},
+   {key:'download',l:'File Downloads'},{key:'sms',l:'SMS Messages'},{key:'login',l:'Login Pages'}]
+  .forEach(t=>{
+    const d=G.stats[t.key];const tot=d.c+d.w;if(!tot)return;
+    const p=Math.round(d.c/tot*100);
+    rows.innerHTML+=`<div class="tb-row">
+      <div class="tb-lbl">${t.l}</div>
+      <div class="tb-track"><div class="tb-fill${p<50?' red':''}" style="width:0%" data-pct="${p}"></div></div>
+      <div class="tb-pct">${p}%</div></div>`;
+  });
+  setTimeout(()=>document.querySelectorAll('.tb-fill').forEach(f=>{f.style.width=f.dataset.pct+'%';}),400);
+  matrixRain();
+}
+
+function buildProfileCard(acc){
+  // Simple client-side profile calculation
+  const total=G.correct+G.incorrect;
+  let profile,desc,weakness,strength;
+
+  const emailAcc=G.stats.email.c+G.stats.email.w>0?Math.round(G.stats.email.c/(G.stats.email.c+G.stats.email.w)*100):100;
+  const smsAcc=G.stats.sms.c+G.stats.sms.w>0?Math.round(G.stats.sms.c/(G.stats.sms.c+G.stats.sms.w)*100):100;
+  const popupAcc=G.stats.popup.c+G.stats.popup.w>0?Math.round(G.stats.popup.c/(G.stats.popup.c+G.stats.popup.w)*100):100;
+
+  const weaknesses=[
+    {label:'Phishing Emails',score:emailAcc},
+    {label:'SMS Scams',score:smsAcc},
+    {label:'Fake Popups',score:popupAcc}
+  ].sort((a,b)=>a.score-b.score);
+
+  weakness=weaknesses[0].score<70?weaknesses[0].label:'None identified — great work!';
+  strength=weaknesses[weaknesses.length-1].label+' ('+weaknesses[weaknesses.length-1].score+'% accuracy)';
+
+  if(acc>=85){profile='Careful Analyst';desc='You take time to verify before acting. You are well above average in identifying threats. Keep training to maintain this level.';}
+  else if(G.stats.email.w>G.stats.popup.w&&G.stats.email.w>G.stats.sms.w){profile='Authority Follower';desc='You tend to trust emails from authority figures — banks, companies, HR — without fully verifying them. Always check the actual domain, not just the display name.';}
+  else if(acc<50){profile='Impulsive Clicker';desc='You are making decisions too quickly without analyzing the details. Slow down. Check the URL. Check the sender. Then decide.';}
+  else{profile='Urgency Reactor';desc='You tend to make mistakes when scenarios create time pressure or threaten consequences. When a message feels urgent, that\'s exactly when you should slow down most.';}
+
+  document.getElementById('pcProfile').textContent=profile;
+  document.getElementById('pcDesc').textContent=desc;
+  document.getElementById('pcWeakness').textContent=weakness;
+  document.getElementById('pcStrength').textContent=strength;
+  document.getElementById('pcBadges').textContent=
+    unlockedAchievements.size>0?[...unlockedAchievements].map(k=>ACHIEVEMENTS[k].icon+' '+ACHIEVEMENTS[k].name).join(', '):'None earned yet';
+}
+
+function matrixRain(){
+  const canvas=document.getElementById('matrixCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=innerWidth;canvas.height=innerHeight;
+  const cols=Math.floor(canvas.width/16);
+  const drops=Array(cols).fill(1);
+  const chars='アイウエオ0123456789ABCDEF!@#$%';
+  setInterval(()=>{
+    ctx.fillStyle='rgba(10,14,23,.06)';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#ff1744';ctx.font='14px JetBrains Mono';
+    drops.forEach((y,i)=>{
+      ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*16,y*16);
+      if(y*16>canvas.height&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    });
+  },50);
+}
+
+function closeAllWins(){
+  ['emailWin','popupWin','loginWin','downloadWin','smsWin'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function notify(title,body,type=''){
+  const n=document.createElement('div');
+  n.className='notif '+(type==='warn'?'warn':type==='ok'?'ok':type==='info'?'info':'');
+  n.innerHTML=`<div class="notif-title">${title}</div><div class="notif-body">${body}</div>`;
+  document.body.appendChild(n);
+  setTimeout(()=>n.style.opacity='0',3000);
+  setTimeout(()=>n.remove(),3400);
+}
+
+function restartGame(){
+  unlockedAchievements=new Set();
+  document.getElementById('missionBriefing').classList.remove('show');
+  G={name:G.name,score:0,health:100,lvl:0,lvlScenarios:0,
+    total:0,correct:0,incorrect:0,streak:0,maxStreak:0,
+    timer:null,timerSecs:0,timerMax:30,current:null,queue:[],qIdx:0,pendingScenario:null,
+    stats:{email:{c:0,w:0},popup:{c:0,w:0},download:{c:0,w:0},sms:{c:0,w:0},login:{c:0,w:0},totalThreats:0}};
+  updateHUD();
+  showScreen('desktopScreen');
+  buildQueue();
+  setTimeout(()=>nextScenarioLaunch(),600);
+}
+
+// ── TASKBAR APP HIGHLIGHT ─────────────────────────────
+function highlightTaskbarApp(type){
+  document.querySelectorAll('.sb-icon').forEach(a=>a.classList.remove('active'));
+  const map={
+    email:'sbInbox',
+    sms:'sbMessages',
+    popup:'sbBrowser',
+    login:'sbBrowser',
+    download:'sbFiles'
+  };
+  const id=map[type];
+  if(id)document.getElementById(id).classList.add('active');
+}
+
+function clearTaskbarApps(){
+  document.querySelectorAll('.sb-icon').forEach(a=>a.classList.remove('active'));
+}
+
+// ── NEXT LEVEL POINTS DISPLAY ──────────────────────────
+function getNextLevelPoints(){
+  if(G.lvl>=LEVELS.length-1)return null;
+  return LEVELS[G.lvl+1].pointsNeeded;
+}
+
+// ── OPEN MY PROFILE 
+function openMyProfile(){
+  const total=G.correct+G.incorrect;
+  const acc=total>0?Math.round(G.correct/total*100):0;
+  const params=new URLSearchParams({
+    name:G.name,
+    session_id:sessionId||'',
+    score:G.score,
+    accuracy:acc,
+    level:getLv().name,
+    streak:G.maxStreak,
+    threats:G.stats.totalThreats,
+    badges:[...unlockedAchievements].join(',')
+  });
+  window.open('profile.html?'+params.toString(),'_blank');
+}
+
+init();
+</script>
+</body>
+</html>
